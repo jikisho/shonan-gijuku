@@ -159,6 +159,7 @@ const NAME_MAP: Record<string, string> = {
   "17_tonosho-momiji":    "外所もみじ",
   "18_mizutani-shunsuke": "水谷俊介",
   "19_saito-mai":         "齋藤真衣",
+  "20_okamoto-mako":      "岡本真子",
   "16_yamane":            "山根小夏",
   "17_tonosho":           "外所もみじ",
 };
