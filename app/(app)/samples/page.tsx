@@ -108,6 +108,14 @@ const PERSON_FILE_NAMES: Record<string, Record<string, string>> = {
     "04": "任意提出資料⑤ 英語",
     "05": "任意提出資料⑦ ガールスカウト",
   },
+  // 岡本真子
+  "20_okamoto-mako": {
+    "01": "資料① You&i Space（災害支援アプリ）",
+    "02": "資料② AMDA中学高校生会",
+    "03": "資料③ 生徒会長9年間",
+    "04": "資料④ 12の挑戦",
+    "05": "資料⑤ 人間性",
+  },
   // 外所もみじ
   "17_tonosho": {
     "01": "資料1 研究テーマ",
@@ -169,7 +177,7 @@ const OPTIONAL_PERSONS = [
   "01_nakamura", "02_shinobe", "03_yamada-yuki", "04_kunimoto",
   "05_domon", "08_tasaka", "10_yamashiro", "11_fujiwara",
   "12_ogawara", "14_yoshimura", "15_yamada-shu",
-  "16_yamane", "17_tonosho", "19_saito-mai",
+  "16_yamane", "17_tonosho", "19_saito-mai", "20_okamoto-mako",
 ];
 
 // ファイル表示名：人物ごとのマッピング → 任意提出資料①② → 素のベース名
@@ -348,7 +356,7 @@ export default function SamplesPage() {
               <h1 className="text-2xl font-bold text-white" style={{ fontFamily: "var(--font-serif)" }}>
                 任意提出資料
               </h1>
-              <p className="text-sm text-white/40">合格者資料 · {OPTIONAL_PERSONS.length}名 60資料</p>
+              <p className="text-sm text-white/40">合格者資料 · {OPTIONAL_PERSONS.length}名 69資料</p>
             </div>
           </div>
         </FadeIn>
@@ -460,7 +468,7 @@ export default function SamplesPage() {
         {CATEGORIES.map((cat, i) => {
           let countLabel = "読み込み中...";
           if (cat.id === "optional") {
-            countLabel = `${OPTIONAL_PERSONS.length}名 60資料`;
+            countLabel = `${OPTIONAL_PERSONS.length}名 69資料`;
           } else if (cat.id === "free-writing") {
             countLabel = catLoading[cat.id] ? "読み込み中..." : "16名 32資料";
           } else {
