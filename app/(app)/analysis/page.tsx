@@ -3,8 +3,9 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect, useCallback } from "react";
 import { categories } from "@/data/analysis-questions";
-import { Brain, ChevronDown, ChevronUp, Save, CheckCircle2, Share2, Link2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Save, CheckCircle2, Share2, Link2 } from "lucide-react";
 import { FadeIn, FadeInList } from "@/components/PageMotion";
+import PageHero from "@/components/PageHero";
 import {
   getAnalysisAnswers,
   saveAnalysisAnswer,
@@ -79,42 +80,30 @@ export default function AnalysisPage() {
   const totalQuestions = categories.reduce((s, c) => s + c.questions.length, 0);
 
   return (
-    <div className="p-4 md:p-8 max-w-3xl mx-auto">
-      {/* Header */}
-      <FadeIn className="mb-8">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center">
-              <Brain className="w-5 h-5 text-amber-400" />
-            </div>
-            <div>
-              <h1
-                className="text-2xl font-bold text-white"
-                style={{ fontFamily: "var(--font-serif)" }}
-              >
-                自己分析シート
-              </h1>
-              <p className="text-xs text-white/40">
-                {isLoading ? "読み込み中..." : `全40問｜${totalAnswered}/${totalQuestions} 回答済み`}
-              </p>
-            </div>
-          </div>
+    <div className="pb-16">
+      <PageHero
+        title="自己分析シート"
+        lead="8カテゴリ・40問の問いに答えると、志望理由書の骨格が見えてきます。"
+        stats={[{ value: isLoading ? "–" : totalAnswered, label: `/ ${totalQuestions} 問 回答済み` }]}
+        arts={["mirror"]}
+        tint="#ffe3b8"
+      >
           <div className="flex items-center gap-2">
             <motion.button
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               onClick={handleShare}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white/60 text-sm font-medium hover:bg-white/10 transition-colors"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 border border-white/40 text-white text-sm font-medium hover:bg-white/10 transition-colors"
             >
               {shareState === "copied" ? (
                 <>
-                  <Link2 className="w-4 h-4 text-green-400" />
-                  <span className="text-green-400 hidden sm:inline">コピー済み</span>
+                  <Link2 className="w-4 h-4" />
+                  <span>コピー済み</span>
                 </>
               ) : (
                 <>
                   <Share2 className="w-4 h-4" />
-                  <span className="hidden sm:inline">共有</span>
+                  <span>共有</span>
                 </>
               )}
             </motion.button>
@@ -123,25 +112,26 @@ export default function AnalysisPage() {
               whileTap={{ scale: 0.97 }}
               onClick={handleSave}
               disabled={isLoading}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/20 text-amber-400 text-sm font-medium hover:bg-amber-500/20 transition-colors disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-white text-[#001e62] text-sm font-medium hover:bg-[#ffe76a] transition-colors disabled:opacity-50"
             >
               {saved ? (
                 <>
-                  <CheckCircle2 className="w-4 h-4 text-green-400" />
-                  <span className="text-green-400 hidden sm:inline">保存済み</span>
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>保存済み</span>
                 </>
               ) : (
                 <>
                   <Save className="w-4 h-4" />
-                  <span className="hidden sm:inline">保存</span>
+                  <span>保存</span>
                 </>
               )}
             </motion.button>
           </div>
-        </div>
-
+      </PageHero>
+      <div className="mx-auto max-w-4xl px-4 pt-8 md:px-8">
+      <FadeIn className="mb-8">
         {/* Progress bar */}
-        <div className="mt-5 h-1.5 bg-white/5 rounded-full overflow-hidden">
+        <div className="h-2 bg-white/15 rounded-full overflow-hidden">
           <motion.div
             className="h-full bg-gradient-to-r from-amber-500 to-amber-400 rounded-full"
             initial={{ width: 0 }}
@@ -149,15 +139,15 @@ export default function AnalysisPage() {
             transition={{ duration: 0.6 }}
           />
         </div>
-        <p className="text-[10px] text-white/20 mt-1">
+        <p className="text-xs text-white/75 mt-2">
           {Math.round((totalAnswered / totalQuestions) * 100)}% 完了
         </p>
       </FadeIn>
 
       {/* Intro callout */}
       <FadeIn delay={0.1} className="rounded-xl border border-amber-500/15 bg-amber-500/5 p-4 mb-8">
-        <p className="text-sm text-amber-400/80 font-medium mb-1">🎯 このシートの目的</p>
-        <p className="text-xs text-white/40 leading-relaxed">
+        <p className="text-sm text-amber-400/80 font-medium mb-1">このシートの目的</p>
+        <p className="text-[13px] text-white/80 leading-relaxed">
           このシートは、SFC AO入試を突破するための戦略的な思考ツールです。
           8カテゴリ・40問の問いに答えることで、志望理由書の「学問的必然性」という骨格が完成します。
           一つひとつの問いに時間をかけて真剣に向き合い、思考の汗を流してください。
@@ -173,18 +163,18 @@ export default function AnalysisPage() {
           const isOpen = openCategories[category.id] ?? false;
 
           return (
-            <FadeInList key={category.id} index={ci} className="glass-card rounded-2xl overflow-hidden">
+            <FadeInList key={category.id} index={ci} className="border border-white/15 bg-[#111b46] overflow-hidden">
               <button
                 onClick={() => toggleCategory(category.id)}
                 className="w-full flex items-center justify-between px-6 py-5 hover:bg-white/3 transition-colors"
               >
                 <div className="flex items-center gap-3 text-left">
                   <div className="w-7 h-7 rounded-lg bg-white/5 flex items-center justify-center shrink-0">
-                    <span className="text-xs font-bold text-white/40">{category.number}</span>
+                    <span className="text-xs font-bold text-white/70">{category.number}</span>
                   </div>
                   <div>
                     <p className="font-semibold text-white text-sm">{category.title}</p>
-                    <p className="text-[10px] text-white/30 mt-0.5">
+                    <p className="text-xs text-white/65 mt-0.5">
                       {categoryAnswered}/{category.questions.length} 回答済み
                     </p>
                   </div>
@@ -197,9 +187,9 @@ export default function AnalysisPage() {
                     />
                   </div>
                   {isOpen ? (
-                    <ChevronUp className="w-4 h-4 text-white/30" />
+                    <ChevronUp className="w-4 h-4 text-white/70" />
                   ) : (
-                    <ChevronDown className="w-4 h-4 text-white/30" />
+                    <ChevronDown className="w-4 h-4 text-white/70" />
                   )}
                 </div>
               </button>
@@ -214,14 +204,14 @@ export default function AnalysisPage() {
                     className="overflow-hidden"
                   >
                     <div className="px-6 pb-6 border-t border-white/5">
-                      <p className="text-xs text-white/30 leading-relaxed pt-4 pb-5 italic">
+                      <p className="text-[13px] text-white/75 leading-relaxed pt-4 pb-5">
                         {category.description}
                       </p>
                       <div className="space-y-4">
                         {category.questions.map((question) => (
                           <div key={question.id} className="rounded-xl border border-white/8 overflow-hidden">
                             <div className="flex items-center gap-3 px-4 py-2.5 bg-white/4 border-b border-white/8">
-                              <span className="text-[10px] font-mono font-bold text-amber-500/70 bg-amber-500/10 px-2 py-0.5 rounded shrink-0">
+                              <span className="text-xs font-mono font-bold text-amber-500/70 bg-amber-500/10 px-2 py-0.5 rounded shrink-0">
                                 Q{question.number}
                               </span>
                               <p className="text-sm font-semibold text-white/80">
@@ -229,7 +219,7 @@ export default function AnalysisPage() {
                               </p>
                             </div>
                             <div className="px-4 py-3 border-b border-white/5 bg-white/2">
-                              <p className="text-xs text-white/45 leading-relaxed">
+                              <p className="text-[13px] text-white/75 leading-relaxed">
                                 {question.placeholder}
                               </p>
                             </div>
@@ -243,7 +233,7 @@ export default function AnalysisPage() {
                               }}
                               placeholder="ここに回答を入力してください..."
                               rows={4}
-                              className="w-full px-4 py-3 bg-transparent text-white/80 placeholder-white/15 text-sm resize-none focus:outline-none transition-colors leading-relaxed"
+                              className="w-full px-4 py-3 bg-transparent text-white/80 placeholder-white/40 text-sm resize-none focus:outline-none transition-colors leading-relaxed"
                             />
                           </div>
                         ))}
@@ -278,6 +268,7 @@ export default function AnalysisPage() {
           )}
         </button>
       </FadeIn>
+      </div>
     </div>
   );
 }

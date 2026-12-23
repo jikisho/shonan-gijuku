@@ -3,127 +3,22 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { FadeIn, FadeInList } from "@/components/PageMotion";
-import { FileText, ChevronRight, ArrowLeft, ShieldAlert, FolderOpen } from "lucide-react";
+import { Art, ArtTile } from "@/components/Art";
+import PageHero from "@/components/PageHero";
+import { ArrowRight, ArrowUpRight, ShieldAlert } from "lucide-react";
+import { NAME_MAP, OPTIONAL_PERSONS, PERSON_FILE_NAMES, fileDisplayName } from "@/data/sample-files";
 
 const CATEGORIES = [
-  { id: "statement",    label: "志望理由書",   emoji: "📝", color: "blue" },
-  { id: "optional",     label: "任意提出資料", emoji: "📎", color: "amber" },
-  { id: "free-writing", label: "自由記述",     emoji: "✏️", color: "purple" },
+  { id: "statement",    label: "志望理由書",   art: "sheet",           tint: "#dbe6ff", unit: "名分", lead: "合格者が実際に出した志望理由書" },
+  { id: "optional",     label: "任意提出資料", art: "optional-no1",     tint: "#ecdfff", unit: "資料", lead: "探究や活動を伝えるために添えた資料" },
+  { id: "free-writing", label: "自由記述",     art: "free-writing-no1", tint: "#ffe6d0", unit: "名分", lead: "自分らしさを自由な形で伝えた書類" },
 ];
 
-// 丸数字配列（0 は使わない）
-const CIRCLED = ["","①","②","③","④","⑤","⑥","⑦","⑧","⑨","⑩","⑪","⑫","⑬","⑭","⑮"];
+const optionalTitles = (person: string) => Object.values(PERSON_FILE_NAMES[person] ?? {});
+const OPTIONAL_TOTAL = OPTIONAL_PERSONS.reduce((n, p) => n + optionalTitles(p).length, 0);
 
-// 人物ごとのファイル表示名マッピング（Notion 元ファイル名に対応）
-const PERSON_FILE_NAMES: Record<string, Record<string, string>> = {
-  // 中村直承：Notion サブページ名そのまま
-  "01_nakamura": {
-    "01_jake":         "Jake（ロボット研究）",
-    "02_chiho-sousei": "地方創生",
-    "03_crowdfunding": "クラファン失敗",
-    "04_shogi":        "将棋",
-    "05_sfc":          "SFCで学びたいこと",
-    "06_eigo-benron":  "英語弁論大会",
-    "07_ojichan":      "対談",
-    "08_tshirt":       "Tシャツ作成",
-  },
-  // 篠部虹人：①〜④⑦⑧⑨（⑤⑥はGDrive埋め込みで取得不可）
-  "02_shinobe": {
-    "01": "任意提出資料①",
-    "02": "任意提出資料②",
-    "03": "任意提出資料③",
-    "04": "任意提出資料④",
-    "05": "任意提出資料⑦",
-    "06": "任意提出資料⑧",
-    "07": "任意提出資料⑨",
-  },
-  // 山田雄生：①②はGDrive埋め込みで取得不可、③〜⑤のみ
-  "03_yamada-yuki": {
-    "01": "任意提出資料③（留学・勉強・課外活動等）",
-    "02": "任意提出資料④",
-    "03": "任意提出資料⑤（学業編）",
-  },
-  // 國本涼太：Notion元ファイル名が 1.pdf,2.pdf,4.pdf,5.pdf（③なし）
-  "04_kunimoto": {
-    "01": "資料①",
-    "02": "資料②",
-    "03": "資料④",
-    "04": "資料⑤",
-  },
-  // 土門達洋
-  "05_domon": {
-    "01": "任意提出１",
-    "02": "任意提出書類２",
-  },
-  // 田坂絋太郎
-  "08_tasaka": {
-    "01": "研究活動",
-    "02": "外部活動",
-    "03": "インド生活",
-    "04": "英語",
-  },
-  // 山城力：ZIPは展開してポートフォリオとしてアップ
-  "10_yamashiro": {
-    "01_portfolio": "私の演劇人生",
-    "02":           "幼少期の冒険",
-  },
-  // 藤原春愛：説明付きファイル名から主要部分を抽出
-  "11_fujiwara": {
-    "01": "ワークショップの開催",
-    "02": "声楽の全国大会で入賞",
-    "03": "ミュージカルの主役を務めた経験",
-    "04": "音楽部での活動実績",
-    "05": "ミュージカル製作・演出の経験",
-    "06": "音楽科学を通じた観光発展",
-    "07": "習い事で培った経験",
-    "08": "様々な分野での活動",
-  },
-  // 大河原颯
-  "12_ogawara": {
-    "01": "研究資料",
-    "02": "Achievement資料",
-  },
-  // 吉村隆志
-  "14_yoshimura": {
-    "01": "インタビュー",
-    "02": "企画書",
-    "03": "資格",
-    "04": "大学講義",
-    "05": "探求活動",
-    "06": "部活動",
-  },
-  // 山田 周
-  "15_yamada-shu": {
-    "01": "任意①",
-    "02": "任意②",
-    "03": "任意③",
-    "04": "任意④",
-    "05": "任意⑤",
-  },
-  // 山根小夏
-  "16_yamane": {
-    "01": "任意提出資料① ミルタン",
-    "02": "任意提出資料③ ランドセル",
-    "03": "任意提出資料④ レゴ",
-    "04": "任意提出資料⑤ 英語",
-    "05": "任意提出資料⑦ ガールスカウト",
-  },
-  // 岡本真子
-  "20_okamoto-mako": {
-    "01": "資料① You&i Space（災害支援アプリ）",
-    "02": "資料② AMDA中学高校生会",
-    "03": "資料③ 生徒会長9年間",
-    "04": "資料④ 12の挑戦",
-    "05": "資料⑤ 人間性",
-  },
-  // 外所もみじ
-  "17_tonosho": {
-    "01": "資料1 研究テーマ",
-    "02": "資料2 RM・視察活動",
-    "03": "資料3 OD・ビジネス活動",
-    "04": "資料4 コンテスト・学園内活動",
-  },
-};
+// "statement/01_nakamura-naotsugi.pdf" や "01_nakamura" の先頭の番号。同じ人は全カテゴリで同じ番号
+const personNo = (path: string) => path.split("/").pop()!.slice(0, 2);
 
 // ファイルサイズ整形
 function formatSize(bytes: number): string {
@@ -133,70 +28,6 @@ function formatSize(bytes: number): string {
   return `${(bytes / 1024 / 1024 / 1024).toFixed(2)} GiB`;
 }
 
-// Supabase Storage は日本語パスを受け付けないので ASCII → 表示名にマッピング
-const NAME_MAP: Record<string, string> = {
-  // 志望理由書
-  "01_nakamura-naotsugi": "中村直承",
-  "02_shinobe-nijito":    "篠部虹人",
-  "03_yamada-yusei":      "山田雄生",
-  "04_kunimoto-ryota":    "國本涼太",
-  "05_domon-tatsuhiro":   "土門達洋",
-  "06_takashima-yuta":    "高嶋雄太",
-  "07_takeda-kazuharu":   "竹田一遥",
-  "08_tasaka-kotaro":     "田坂絋太郎",
-  "09_sasada-naohiro":    "笹田尚寛",
-  "10_yamashiro-chikara": "山城力",
-  "11_fujiwara-harua":    "藤原春愛",
-  "12_okawara-so":        "大河原颯",
-  "13_nakao-hitoshi":     "中尾仁",
-  "14_yoshimura-takashi": "吉村隆志",
-  "15_yamada-shu":        "山田周",
-  // 任意提出資料（人物フォルダ名 — statement と重複しないキーのみ）
-  "01_nakamura":    "中村直承",
-  "02_shinobe":     "篠部虹人",
-  "03_yamada-yuki": "山田雄生",
-  "04_kunimoto":    "國本涼太",
-  "05_domon":       "土門達洋",
-  "08_tasaka":      "田坂絋太郎",
-  "10_yamashiro":   "山城力",
-  "11_fujiwara":    "藤原春愛",
-  "12_ogawara":     "大河原颯",
-  "14_yoshimura":   "吉村隆志",
-  // 新規生徒
-  "16_yamane-konatsu":    "山根小夏",
-  "17_tonosho-momiji":    "外所もみじ",
-  "18_mizutani-shunsuke": "水谷俊介",
-  "19_saito-mai":         "齋藤真衣",
-  "20_okamoto-mako":      "岡本真子",
-  "16_yamane":            "山根小夏",
-  "17_tonosho":           "外所もみじ",
-};
-
-// 任意提出資料の人物フォルダ一覧（Supabase のサブフォルダ構造）
-const OPTIONAL_PERSONS = [
-  "01_nakamura", "02_shinobe", "03_yamada-yuki", "04_kunimoto",
-  "05_domon", "08_tasaka", "10_yamashiro", "11_fujiwara",
-  "12_ogawara", "14_yoshimura", "15_yamada-shu",
-  "16_yamane", "17_tonosho", "19_saito-mai", "20_okamoto-mako",
-];
-
-// ファイル表示名：人物ごとのマッピング → 任意提出資料①② → 素のベース名
-function fileDisplayName(filename: string, person?: string): string {
-  const base = filename.replace(/\.[^/.]+$/, "");
-  // 人物別マッピング優先
-  if (person && PERSON_FILE_NAMES[person]?.[base]) return PERSON_FILE_NAMES[person][base];
-  // 汎用フォールバック（"01" → "任意提出資料①"）
-  const num = parseInt(base, 10);
-  if (!isNaN(num)) return `任意提出資料${CIRCLED[num] ?? num}`;
-  return base;
-}
-
-const colorMap: Record<string, string> = {
-  blue:   "bg-blue-500/15 text-blue-400 border-blue-500/20",
-  amber:  "bg-amber-500/15 text-amber-400 border-amber-500/20",
-  purple: "bg-purple-500/15 text-purple-400 border-purple-500/20",
-};
-
 interface FileItem {
   name: string;
   path: string;
@@ -204,13 +35,30 @@ interface FileItem {
   size?: number;
 }
 
+function Skeleton({ count, className }: { count: number; className: string }) {
+  return Array.from({ length: count }, (_, i) => <div key={i} className={`animate-pulse bg-white/10 ${className}`} />);
+}
+
+/** 紙に見せるための行。文字ではないので読み上げない */
+function PaperLines() {
+  return (
+    <span aria-hidden="true" className="block space-y-2">
+      {["w-full", "w-[94%]", "w-full", "w-[62%]"].map((w, i) => (
+        <span key={i} className={`block h-[3px] bg-[#001e62]/12 ${w}`} />
+      ))}
+    </span>
+  );
+}
+
+const grid = "mt-8 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 md:gap-x-6 xl:grid-cols-4";
+const shell = "mx-auto max-w-6xl px-4 md:px-8";
+
 export default function SamplesPage() {
   const supabase = createClient();
 
   // ナビゲーション状態
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [selectedPerson, setSelectedPerson]     = useState<string | null>(null);
-
 
   // データ
   const [catFiles, setCatFiles]       = useState<Record<string, FileItem[]>>({});
@@ -264,7 +112,7 @@ export default function SamplesPage() {
             name: fileDisplayName(f.name, person),
             path: `optional/${person}/${f.name}`,
             url: url?.signedUrl ?? "",
-            size: (f as any).metadata?.size as number | undefined,
+            size: f.metadata?.size as number | undefined,
           };
         })
     );
@@ -274,65 +122,54 @@ export default function SamplesPage() {
 
   const activeCat = CATEGORIES.find((c) => c.id === selectedCategory);
 
+  const go = (category: string | null, person: string | null = null) => {
+    setSelectedCategory(category);
+    setSelectedPerson(person);
+    setPersonFiles([]);
+    if (person) loadPersonFiles(person);
+    window.scrollTo({ top: 0 });
+  };
+
   // 全カテゴリ共通：新しいタブで PDF を開く
   const handleFileClick = (file: FileItem) => window.open(file.url, "_blank");
 
   // ── 任意提出資料：ファイル一覧（人物内）──────────────────────
   if (selectedCategory === "optional" && selectedPerson) {
-    const personName = NAME_MAP[selectedPerson] ?? selectedPerson;
     return (
-      <div className="p-4 md:p-8 max-w-3xl mx-auto">
-        <button
-          onClick={() => { setSelectedPerson(null); setPersonFiles([]); }}
-          className="inline-flex items-center gap-1.5 text-xs text-white/40 hover:text-white/70 transition-colors mb-8"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          任意提出資料に戻る
-        </button>
-
-        <FadeIn className="mb-8">
-          <div className="flex items-center gap-3">
-            <span className="text-3xl">📎</span>
-            <div>
-              <h1 className="text-2xl font-bold text-white" style={{ fontFamily: "var(--font-serif)" }}>
-                {personName}
-              </h1>
-              <p className="text-sm text-white/40">任意提出資料</p>
+      <div className="pb-16">
+        <PageHero
+          onBack={() => go("optional")}
+          backLabel="任意提出資料に戻る"
+          title={NAME_MAP[selectedPerson] ?? selectedPerson}
+          lead="任意提出資料"
+          stats={[{ value: personLoading ? "–" : personFiles.length, label: "資料" }]}
+          arts={["optional-no1", "optional-no2", "optional-no3"]}
+          tint="#ecdfff"
+        />
+        <div className={shell}>
+          {!personLoading && personFiles.length === 0 ? (
+            <p className="py-20 text-center text-sm text-white/70">ファイルがありません</p>
+          ) : (
+            <div className="mt-8 grid gap-x-6 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+              {personLoading ? (
+                <Skeleton count={6} className="h-44" />
+              ) : (
+                personFiles.map((file, i) => (
+                  <FadeInList key={file.path} index={i} className="h-full">
+                    <button type="button" onClick={() => handleFileClick(file)} className="board group flex h-full min-h-44 w-full flex-col p-5 pt-7 text-left">
+                      <span className="num text-3xl text-[#c63527]">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="mt-2 text-lg font-bold leading-snug">{file.name}</span>
+                      <span className="mt-auto flex items-center justify-between pt-4 text-xs font-bold text-[#001e62]/75">
+                        {file.size != null ? formatSize(file.size) : ""}
+                        <span className="flex items-center gap-1 text-[#c63527]">PDFを開く<ArrowUpRight className="h-4 w-4" /></span>
+                      </span>
+                    </button>
+                  </FadeInList>
+                ))
+              )}
             </div>
-          </div>
-        </FadeIn>
-
-        {personLoading ? (
-          <div className="space-y-2">
-            {[...Array(4)].map((_, i) => <div key={i} className="h-14 rounded-xl bg-white/3 animate-pulse" />)}
-          </div>
-        ) : personFiles.length === 0 ? (
-          <div className="text-center py-20 text-white/30 text-sm">ファイルがありません</div>
-        ) : (
-          <div className="space-y-2">
-            {personFiles.map((file, i) => (
-              <FadeInList key={file.path} index={i}>
-                <button
-                  onClick={() => handleFileClick(file)}
-                  className="w-full flex items-center gap-4 p-4 rounded-xl glass-card hover:border-white/12 transition-all cursor-pointer group text-left"
-                >
-                  <div className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${colorMap["amber"]}`}>
-                    <FileText className="w-4 h-4" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-white/80 group-hover:text-white transition-colors">
-                      {file.name}
-                    </p>
-                    {file.size != null && (
-                      <p className="text-xs text-white/30 mt-0.5">{formatSize(file.size)}</p>
-                    )}
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-white/20 group-hover:text-white/50 transition-colors shrink-0" />
-                </button>
-              </FadeInList>
-            ))}
-          </div>
-        )}
+          )}
+        </div>
       </div>
     );
   }
@@ -340,47 +177,36 @@ export default function SamplesPage() {
   // ── 任意提出資料：人物一覧 ────────────────────────────────────
   if (selectedCategory === "optional") {
     return (
-      <div className="p-4 md:p-8 max-w-3xl mx-auto">
-        <button
-          onClick={() => setSelectedCategory(null)}
-          className="inline-flex items-center gap-1.5 text-xs text-white/40 hover:text-white/70 transition-colors mb-8"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          合格者資料に戻る
-        </button>
-
-        <FadeIn className="mb-8">
-          <div className="flex items-center gap-3">
-            <span className="text-3xl">📎</span>
-            <div>
-              <h1 className="text-2xl font-bold text-white" style={{ fontFamily: "var(--font-serif)" }}>
-                任意提出資料
-              </h1>
-              <p className="text-sm text-white/40">合格者資料 · {OPTIONAL_PERSONS.length}名 69資料</p>
-            </div>
-          </div>
-        </FadeIn>
-
-        <div className="space-y-2">
-          {OPTIONAL_PERSONS.map((person, i) => (
-            <FadeInList key={person} index={i}>
-              <button
-                onClick={() => {
-                  setSelectedPerson(person);
-                  loadPersonFiles(person);
-                }}
-                className="w-full flex items-center gap-4 p-4 rounded-xl glass-card hover:border-white/12 transition-all cursor-pointer group text-left"
-              >
-                <div className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${colorMap["amber"]}`}>
-                  <FolderOpen className="w-4 h-4" />
-                </div>
-                <p className="text-sm font-medium text-white/80 flex-1 group-hover:text-white transition-colors">
-                  {NAME_MAP[person] ?? person}
-                </p>
-                <ChevronRight className="w-4 h-4 text-white/20 group-hover:text-white/50 transition-colors shrink-0" />
-              </button>
-            </FadeInList>
-          ))}
+      <div className="pb-16">
+        <PageHero
+          onBack={() => go(null)}
+          backLabel="合格者資料に戻る"
+          title="任意提出資料"
+          lead="合格者が、探究や活動を伝えるために添えた資料。何を1つの資料にまとめているかに注目して見よう。"
+          stats={[{ value: OPTIONAL_PERSONS.length, label: "名" }, { value: OPTIONAL_TOTAL, label: "資料" }]}
+          arts={["optional-no1", "optional-no2", "optional-no3"]}
+          tint="#ecdfff"
+        />
+        <div className={`${shell} mt-8 grid gap-x-6 gap-y-7 sm:grid-cols-2 lg:grid-cols-3`}>
+          {OPTIONAL_PERSONS.map((person, i) => {
+            const titles = optionalTitles(person);
+            return (
+              <FadeInList key={person} index={i} className="h-full">
+                <button type="button" onClick={() => go("optional", person)} className="board group flex h-full w-full flex-col p-5 pt-7 text-left">
+                  <span className="flex items-baseline justify-between gap-3">
+                    <span className="text-xl font-bold [font-family:var(--font-serif)]">{NAME_MAP[person] ?? person}</span>
+                    <span className="shrink-0 text-xs font-bold text-[#c63527]"><span className="num text-2xl">{titles.length}</span> 資料</span>
+                  </span>
+                  <span className="mt-3 flex flex-wrap gap-1.5">
+                    {titles.map((t) => (
+                      <span key={t} className="border border-[#001e62]/25 px-2 py-0.5 text-xs leading-relaxed">{t}</span>
+                    ))}
+                  </span>
+                  <ArrowRight className="mt-auto h-7 w-5 self-end pt-2 text-[#c63527] transition-transform group-hover:translate-x-1" />
+                </button>
+              </FadeInList>
+            );
+          })}
         </div>
       </div>
     );
@@ -391,110 +217,149 @@ export default function SamplesPage() {
     const files  = catFiles[selectedCategory] ?? [];
     const loading = catLoading[selectedCategory] ?? false;
     return (
-      <div className="p-4 md:p-8 max-w-3xl mx-auto">
-        <button
-          onClick={() => setSelectedCategory(null)}
-          className="inline-flex items-center gap-1.5 text-xs text-white/40 hover:text-white/70 transition-colors mb-8"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          合格者資料に戻る
-        </button>
-
-        <FadeIn className="mb-8">
-          <div className="flex items-center gap-3">
-            <span className="text-3xl">{activeCat.emoji}</span>
-            <div>
-              <h1 className="text-2xl font-bold text-white" style={{ fontFamily: "var(--font-serif)" }}>
-                {activeCat.label}
-              </h1>
-              <p className="text-sm text-white/40">合格者資料</p>
+      <div className="pb-16">
+        <PageHero
+          onBack={() => go(null)}
+          backLabel="合格者資料に戻る"
+          title={activeCat.label}
+          lead={`${activeCat.lead}。名前を選ぶと、新しいタブでPDFが開きます。`}
+          stats={[{ value: loading ? "–" : files.length, label: "名分" }]}
+          arts={[activeCat.art]}
+          tint={activeCat.tint}
+        />
+        <div className={shell}>
+          {!loading && files.length === 0 ? (
+            <p className="py-20 text-center text-sm text-white/70">まだファイルがアップロードされていません</p>
+          ) : (
+            <div className={grid}>
+              {loading ? (
+                <Skeleton count={8} className="h-52" />
+              ) : (
+                files.map((file, i) => (
+                  <FadeInList key={file.path} index={i} className="h-full">
+                    <button type="button" onClick={() => handleFileClick(file)} className="board group flex min-h-52 w-full flex-col p-4 pt-7 text-left md:p-5 md:pt-8">
+                      <span className="num text-2xl text-[#c63527]">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="mb-4 mt-1.5 text-xl font-bold [font-family:var(--font-serif)] md:text-2xl">{file.name}</span>
+                      <PaperLines />
+                      <span className="mt-auto flex items-center gap-1 self-end pt-4 text-xs font-bold text-[#c63527]">
+                        PDFを開く<ArrowUpRight className="h-4 w-4" />
+                      </span>
+                    </button>
+                  </FadeInList>
+                ))
+              )}
             </div>
-          </div>
-        </FadeIn>
-
-        {loading ? (
-          <div className="space-y-2">
-            {[...Array(5)].map((_, i) => <div key={i} className="h-14 rounded-xl bg-white/3 animate-pulse" />)}
-          </div>
-        ) : files.length === 0 ? (
-          <div className="text-center py-20 text-white/30 text-sm">まだファイルがアップロードされていません</div>
-        ) : (
-          <div className="space-y-2">
-            {files.map((file, i) => (
-              <FadeInList key={file.path} index={i}>
-                <button
-                  onClick={() => handleFileClick(file)}
-                  className="w-full flex items-center gap-4 p-4 rounded-xl glass-card hover:border-white/12 transition-all cursor-pointer group text-left"
-                >
-                  <div className={`w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 ${colorMap[activeCat.color]}`}>
-                    <FileText className="w-4 h-4" />
-                  </div>
-                  <p className="text-sm font-medium text-white/80 flex-1 group-hover:text-white transition-colors">
-                    {file.name}
-                  </p>
-                  <ChevronRight className="w-4 h-4 text-white/20 group-hover:text-white/50 transition-colors shrink-0" />
-                </button>
-              </FadeInList>
-            ))}
-          </div>
-        )}
+          )}
+        </div>
       </div>
     );
   }
 
-  // ── カテゴリ一覧（トップ）──────────────────────────────────────
+  // ── トップ：種類から探す／合格者から探す ──────────────────────
+  const statements = catFiles.statement ?? [];
+  const freeWritings = catFiles["free-writing"] ?? [];
+  const loading = catLoading.statement || catLoading["free-writing"];
+  const counts: Record<string, React.ReactNode> = {
+    statement: catLoading.statement ? "–" : statements.length,
+    optional: OPTIONAL_TOTAL,
+    "free-writing": catLoading["free-writing"] ? "–" : freeWritings.length,
+  };
+  const chip = "flex min-h-11 w-full items-center justify-between gap-2 px-3 text-[13px] font-bold transition-colors focus-visible:outline-3 focus-visible:outline-[#c63527]";
+
   return (
-    <div className="p-4 md:p-8 max-w-3xl mx-auto">
-      <FadeIn className="mb-8">
-        <h1 className="text-2xl font-bold text-white mb-1" style={{ fontFamily: "var(--font-serif)" }}>
-          合格者資料
-        </h1>
-        <p className="text-sm text-white/40">実際の合格者の志望理由書・任意提出資料・自由記述を閲覧できます</p>
-      </FadeIn>
+    <div className="pb-16">
+      <PageHero
+        eyebrow="先輩たちの、本物の書類"
+        title="合格者資料"
+        lead="実際の合格者の志望理由書・任意提出資料・自由記述を閲覧できます。"
+        stats={[
+          { value: catLoading.statement ? "–" : statements.length, label: "名の合格者" },
+          { value: loading ? "–" : statements.length + freeWritings.length + OPTIONAL_TOTAL, label: "点の書類" },
+        ]}
+        arts={["trophy", "sheet", "activity-no10"]}
+        tint="#ffe3b8"
+      />
 
-      <FadeIn className="mb-6">
-        <div className="flex gap-3 p-4 rounded-xl border border-red-500/30 bg-red-500/8">
-          <ShieldAlert className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
-          <div className="space-y-1">
-            <p className="text-sm font-bold text-red-400">取り扱い厳重注意</p>
-            <p className="text-xs text-white/50 leading-relaxed">
-              本資料は合格者本人の許可のもと、受講生の学習目的に限り共有しています。スクリーンショット・印刷・転載・第三者への共有は固く禁止します。情報漏洩が判明した場合は塾との契約を即時解除し、法的措置を講じる場合があります。
-            </p>
+      <div className={shell}>
+        <FadeIn className="mt-8">
+          <div className="flex gap-4 border-l-[6px] border-[#e5493a] bg-[#3a1424] p-4 md:p-5">
+            <ShieldAlert className="mt-0.5 h-6 w-6 shrink-0 text-[#ff8f82]" />
+            <div className="space-y-1">
+              <p className="font-bold text-[#ff9d91]">取り扱い厳重注意</p>
+              <p className="text-[13px] leading-relaxed text-white/85">
+                本資料は合格者本人の許可のもと、受講生の学習目的に限り共有しています。スクリーンショット・印刷・転載・第三者への共有は固く禁止します。情報漏洩が判明した場合は塾との契約を即時解除し、法的措置を講じる場合があります。
+              </p>
+            </div>
           </div>
-        </div>
-      </FadeIn>
+        </FadeIn>
 
-      <div className="space-y-3">
-        {CATEGORIES.map((cat, i) => {
-          let countLabel = "読み込み中...";
-          if (cat.id === "optional") {
-            countLabel = `${OPTIONAL_PERSONS.length}名 69資料`;
-          } else if (cat.id === "free-writing") {
-            countLabel = catLoading[cat.id] ? "読み込み中..." : "16名 32資料";
-          } else {
-            countLabel = catLoading[cat.id]
-              ? "読み込み中..."
-              : `${catFiles[cat.id]?.length ?? 0} 件`;
-          }
-
-          return (
-            <FadeInList key={cat.id} index={i}>
+        <h2 className="display mt-12 text-2xl text-white md:text-3xl">種類から探す</h2>
+        <div className="mt-5 grid gap-4 md:grid-cols-3 md:gap-5">
+          {CATEGORIES.map((cat, i) => (
+            <FadeInList key={cat.id} index={i} className="h-full">
               <button
-                onClick={() => setSelectedCategory(cat.id)}
-                className="w-full flex items-center gap-4 p-5 rounded-2xl glass-card hover:border-white/12 transition-all cursor-pointer group text-left"
+                type="button"
+                onClick={() => go(cat.id)}
+                className="group flex h-full w-full overflow-hidden border border-white/15 bg-[#111b46] text-left transition-colors hover:border-white/50 focus-visible:outline-3 focus-visible:outline-[#ffe76a] md:flex-col"
               >
-                <div className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 text-xl ${colorMap[cat.color]}`}>
-                  {cat.emoji}
-                </div>
-                <div className="flex-1">
-                  <p className="text-sm font-bold text-white group-hover:text-white/90">{cat.label}</p>
-                  <p className="text-xs text-white/40 mt-0.5">{countLabel}</p>
-                </div>
-                <ChevronRight className="w-4 h-4 text-white/20 group-hover:text-white/50 transition-colors shrink-0" />
+                <ArtTile name={cat.art} tint={cat.tint} className="w-32 shrink-0 md:h-52 md:w-full" />
+                <span className="flex min-w-0 flex-1 flex-col p-4 md:p-5">
+                  <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <span className="text-lg font-bold text-white md:text-xl">{cat.label}</span>
+                    <span className="text-xs text-white/75"><span className="num text-3xl text-[#ffe76a] md:text-4xl">{counts[cat.id]}</span> {cat.unit}</span>
+                  </span>
+                  <span className="mt-1.5 text-[13px] leading-relaxed text-white/75">{cat.lead}</span>
+                </span>
               </button>
             </FadeInList>
-          );
-        })}
+          ))}
+        </div>
+
+        <h2 className="display mt-14 text-2xl text-white md:text-3xl">合格者から探す</h2>
+        <p className="mt-2 text-sm text-white/75">同じ人の書類を並べて読むと、志望理由書と資料のつながりが見えてきます。</p>
+        <div className="mt-8 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+          {loading ? (
+            <Skeleton count={6} className="h-56" />
+          ) : (
+            statements.map((file, i) => {
+              const no = personNo(file.path);
+              const free = freeWritings.find((f) => personNo(f.path) === no);
+              const optional = OPTIONAL_PERSONS.find((p) => personNo(p) === no);
+              return (
+                <FadeInList key={file.path} index={i} className="h-full">
+                  <div className="board lift flex h-full flex-col p-5 pt-7">
+                    <p className="flex items-baseline justify-between">
+                      <span className="text-2xl font-bold [font-family:var(--font-serif)]">{file.name}</span>
+                      <span className="num text-2xl text-[#001e62]/35">{no}</span>
+                    </p>
+                    <div className="mt-4 space-y-2">
+                      <button type="button" onClick={() => handleFileClick(file)} className={`${chip} bg-[#001e62] text-white hover:bg-[#23449a]`}>
+                        志望理由書<ArrowUpRight className="h-4 w-4" />
+                      </button>
+                      {free && (
+                        <button type="button" onClick={() => handleFileClick(free)} className={`${chip} bg-[#ffe1c7] hover:bg-[#ffcfa3]`}>
+                          自由記述<ArrowUpRight className="h-4 w-4" />
+                        </button>
+                      )}
+                      {optional && (
+                        <button type="button" onClick={() => go("optional", optional)} className={`${chip} bg-[#e8daff] hover:bg-[#d9c2ff]`}>
+                          <span>任意提出資料 {optionalTitles(optional).length}点</span>
+                          <ArrowRight className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </FadeInList>
+              );
+            })
+          )}
+          {!loading && (
+            <div className="flex items-center gap-3 border-2 border-dashed border-white/35 p-5">
+              <Art name="statement-no3" className="w-24 shrink-0" />
+              <p className="display text-lg leading-relaxed text-white">次にここに並ぶのは、<br />きみの書類。</p>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

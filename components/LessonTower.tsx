@@ -29,20 +29,20 @@ export default function LessonTower({ courses }: { courses: TowerCourse[] }) {
   const label = selected ? (selected.done ? "完了済み" : "未完了") : doneCount === 0 ? "ここから始める" : "次のレッスン";
 
   return (
-    <section className="tower-panel relative overflow-hidden rounded-2xl border border-white/10 mb-8 md:mb-10 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <section className="tower-panel relative overflow-hidden border border-white/15 mb-8 md:mb-10 md:grid md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <div className="p-5 md:p-8 flex flex-col">
         <p className="text-sm text-white/60">完了したレッスン</p>
         <p className="mt-1 font-bold text-white leading-none tabular-nums">
           <span className="text-6xl md:text-7xl">{doneCount}</span>
-          <span className="text-xl text-white/45 ml-2">/ {all.length}</span>
+          <span className="text-xl text-white/70 ml-2">/ {all.length}</span>
         </p>
 
         <ul className="mt-6 grid grid-cols-2 gap-x-5 gap-y-2.5">
           {courses.map((c) => (
-            <li key={c.id} className="flex items-center gap-2 text-xs text-white/65">
+            <li key={c.id} className="flex items-center gap-2 text-xs text-white/80">
               <span className="w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: c.accent }} />
               <span className="flex-1 whitespace-nowrap">{c.title}</span>
-              <span className="tabular-nums text-white/45">
+              <span className="tabular-nums text-white/70">
                 {c.lessons.filter((l) => l.done).length}/{c.lessons.length}
               </span>
             </li>
@@ -53,7 +53,7 @@ export default function LessonTower({ courses }: { courses: TowerCourse[] }) {
           {shown ? (
             <Link
               href={shown.href}
-              className="group flex items-center gap-4 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3.5 hover:bg-amber-500/15 transition-colors focus-visible:outline-2 focus-visible:outline-amber-400"
+              className="group flex items-center gap-4 border border-[#ffe76a]/60 bg-[#ffe76a]/10 px-4 py-3.5 hover:bg-[#ffe76a]/20 transition-colors focus-visible:outline-2 focus-visible:outline-amber-400"
             >
               <span className="flex-1 min-w-0">
                 <span className="block text-[11px] text-amber-400">

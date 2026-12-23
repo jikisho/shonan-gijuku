@@ -141,7 +141,7 @@ export default function StatementWorksheet() {
 
       {/* 保存・共有 */}
       <div className="flex gap-2 justify-end mb-2">
-        <button onClick={handleShare} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white/50 text-xs hover:bg-white/10 transition-colors">
+        <button onClick={handleShare} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white/70 text-xs hover:bg-white/10 transition-colors">
           {shareState === "copied" ? <Link2 className="w-3.5 h-3.5 text-green-400" /> : <Link2 className="w-3.5 h-3.5" />}
           {shareState === "copied" ? "コピー済み！" : "URLをコピー"}
         </button>
@@ -159,19 +159,19 @@ export default function StatementWorksheet() {
         const isOptional = para.number >= 9;
 
         return (
-          <div key={para.number} className={`glass-card rounded-2xl overflow-hidden ${isOptional ? "opacity-60" : ""}`}>
+          <div key={para.number} className={`border border-white/15 bg-[#111b46] overflow-hidden ${isOptional ? "opacity-85" : ""}`}>
             <button onClick={() => toggle(para.number)}
               className="w-full flex items-center justify-between px-5 py-4 hover:bg-white/3 transition-colors">
               <div className="flex items-center gap-3 text-left">
-                <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold ${hasContent ? "bg-blue-500/20 text-blue-400" : "bg-white/5 text-white/30"}`}>
+                <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold ${hasContent ? "bg-blue-500/20 text-blue-400" : "bg-white/5 text-white/70"}`}>
                   {para.number}
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-white/80">{para.label}</p>
-                  <p className="text-[10px] text-white/35 mt-0.5">{para.role}</p>
+                  <p className="text-xs text-white/70 mt-0.5">{para.role}</p>
                 </div>
               </div>
-              {isOpen ? <ChevronUp className="w-4 h-4 text-white/20 shrink-0" /> : <ChevronDown className="w-4 h-4 text-white/20 shrink-0" />}
+              {isOpen ? <ChevronUp className="w-4 h-4 text-white/70 shrink-0" /> : <ChevronDown className="w-4 h-4 text-white/70 shrink-0" />}
             </button>
 
             <AnimatePresence>
@@ -184,10 +184,10 @@ export default function StatementWorksheet() {
                   className="overflow-hidden border-t border-white/5 bg-white/1"
                 >
                   <div className="px-5 pb-5 space-y-3">
-                    <p className="text-[11px] text-white/30 leading-relaxed pt-4 italic">{para.description}</p>
+                    <p className="text-[13px] text-white/70 leading-relaxed pt-4">{para.description}</p>
                     <div className="rounded-xl border border-white/8 overflow-hidden">
                       <div className="px-4 py-2 bg-white/4 border-b border-white/8">
-                        <p className="text-[10px] font-semibold text-white/40 uppercase tracking-wider">段落タイトル</p>
+                        <p className="text-xs font-semibold text-white/70 uppercase tracking-wider">段落タイトル</p>
                       </div>
                       <input type="text" value={ans?.title ?? ""} onChange={(e) => update(para.number, "title", e.target.value)}
                         placeholder="この段落のテーマ・タイトルを一言で..."
@@ -195,7 +195,7 @@ export default function StatementWorksheet() {
                     </div>
                     <div className="rounded-xl border border-white/8 overflow-hidden">
                       <div className="px-4 py-2 bg-white/4 border-b border-white/8">
-                        <p className="text-[10px] font-semibold text-white/40 uppercase tracking-wider">書きたいポイント（箇条書きOK）</p>
+                        <p className="text-xs font-semibold text-white/70 uppercase tracking-wider">書きたいポイント（箇条書きOK）</p>
                       </div>
                       <textarea value={ans?.notes ?? ""} onChange={(e) => update(para.number, "notes", e.target.value)}
                         placeholder="・&#10;・&#10;・"

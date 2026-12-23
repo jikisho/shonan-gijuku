@@ -1,18 +1,25 @@
 import type { Metadata } from "next";
-import { Noto_Sans_JP, Noto_Serif_JP } from "next/font/google";
+import { Barlow_Condensed, Noto_Sans_JP, Noto_Serif_JP } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 
 const notoSans = Noto_Sans_JP({
   variable: "--font-sans",
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
+  weight: ["400", "500", "700", "900"],
 });
 
 const notoSerif = Noto_Serif_JP({
   variable: "--font-serif",
   subsets: ["latin"],
   weight: ["400", "700"],
+});
+
+// 大きな数字用。ホームページと同じ書体
+const num = Barlow_Condensed({
+  variable: "--font-num",
+  subsets: ["latin"],
+  weight: ["700"],
 });
 
 export const metadata: Metadata = {
@@ -47,7 +54,7 @@ export default function RootLayout({
   return (
     <html
       lang="ja"
-      className={`${notoSans.variable} ${notoSerif.variable} h-full`}
+      className={`${notoSans.variable} ${notoSerif.variable} ${num.variable} h-full`}
     >
       <body className="min-h-full bg-background text-foreground antialiased">
         {children}

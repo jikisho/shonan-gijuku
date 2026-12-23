@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { courses } from "@/data/courses";
-import { ArrowRight, Brain, Trophy } from "lucide-react";
-import { FadeIn } from "@/components/PageMotion";
+import { ArrowRight } from "lucide-react";
+import { ArtTile } from "@/components/Art";
+import PageHero from "@/components/PageHero";
 import LessonTower, { type TowerCourse } from "@/components/LessonTower";
-import TiltCard from "@/components/TiltCard";
 import { getCompletedLessons } from "@/app/actions/progress";
 import DashboardCourseList from "./DashboardCourseList";
 
@@ -24,77 +24,43 @@ export default async function DashboardPage() {
   }));
 
   return (
-    <div className="p-4 md:p-8 max-w-5xl mx-auto">
-      {/* Header */}
-      <FadeIn className="mb-8 md:mb-10">
-        <p className="text-xs tracking-[0.25em] text-amber-400/60 uppercase mb-2">
-          SFC AO入試 完全攻略
-        </p>
-        <h1
-          className="text-2xl md:text-3xl font-bold text-white"
-          style={{ fontFamily: "var(--font-serif)" }}
-        >
-          ダッシュボード
-        </h1>
-        <p className="text-sm text-white/40 mt-1">
-          全{totalLessons}レッスン＋自己分析シート（40問）
-        </p>
-      </FadeIn>
-
+    <div className="pb-16">
+      <PageHero
+        eyebrow="SFC AO入試 完全攻略"
+        title="今日の一歩が、合格をつくる"
+        lead="動画で学んで、書いて、合格者の書類で確かめる。1つずつ進めていこう。"
+        stats={[{ value: totalLessons, label: "レッスン" }, { value: 40, label: "問の自己分析シート" }]}
+        arts={["statement-no12", "statement-no5", "statement-no13"]}
+        tint="#ffe3b8"
+      />
+      <div className="mx-auto max-w-6xl px-4 pt-8 md:px-8">
       <LessonTower courses={towerCourses} />
 
       {/* Courses */}
-      <FadeIn delay={0.15} className="mb-3">
-        <h2 className="text-sm font-semibold text-white/60 uppercase tracking-widest">
-          コース一覧
-        </h2>
-      </FadeIn>
+      <h2 className="display mb-5 text-2xl text-white md:text-3xl">コース一覧</h2>
 
       <DashboardCourseList courses={courses} completed={completed} />
 
-      {/* Analysis CTA */}
-      <FadeIn delay={0.25} className="mb-3">
-        <Link href="/analysis">
-          <TiltCard max={3} className="rounded-2xl border border-amber-500/20 bg-gradient-to-br from-amber-900/30 to-amber-800/10 p-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-amber-500/15 flex items-center justify-center">
-                  <Brain className="w-6 h-6 text-amber-400" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-white">自己分析シート（全40問）</h3>
-                  <p className="text-xs text-white/40 mt-0.5">
-                    8カテゴリ・40問｜すべての書類の土台となる最重要ステップ
-                  </p>
-                </div>
-              </div>
-              <ArrowRight className="w-5 h-5 text-amber-400/60" />
-            </div>
-          </TiltCard>
-        </Link>
-      </FadeIn>
-
-      {/* Samples CTA */}
-      <FadeIn delay={0.3}>
-        <Link href="/samples">
-          <TiltCard max={3} className="rounded-2xl border border-yellow-500/20 bg-gradient-to-br from-yellow-900/30 to-yellow-800/10 p-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-xl bg-yellow-500/15 flex items-center justify-center">
-                  <Trophy className="w-6 h-6 text-yellow-400" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-white">合格者資料</h3>
-                  <p className="text-xs text-white/40 mt-0.5">
-                    志望理由書・任意提出資料・自由記述｜合格者の実例を閲覧
-                  </p>
-                </div>
-              </div>
-              <ArrowRight className="w-5 h-5 text-yellow-400/60" />
-            </div>
-          </TiltCard>
-        </Link>
-      </FadeIn>
+      <div className="grid gap-4 md:grid-cols-2 md:gap-5">
+        {[
+          { href: "/analysis", art: "mirror", tint: "#ffe3b8", title: "自己分析シート", text: "8カテゴリ・40問。すべての書類の土台となる最重要ステップ" },
+          { href: "/samples", art: "trophy", tint: "#dbe6ff", title: "合格者資料", text: "志望理由書・任意提出資料・自由記述。合格者の実例を閲覧" },
+        ].map((c) => (
+          <Link
+            key={c.href}
+            href={c.href}
+            className="group flex items-stretch bg-(image:--brand) focus-visible:outline-3 focus-visible:outline-[#ffe76a]"
+          >
+            <ArtTile name={c.art} tint={c.tint} className="w-32 shrink-0 md:w-44" />
+            <span className="flex min-w-0 flex-1 flex-col justify-center p-4 md:p-6">
+              <span className="display text-xl text-white md:text-2xl">{c.title}</span>
+              <span className="mt-1.5 text-[13px] leading-relaxed text-white/85">{c.text}</span>
+              <ArrowRight className="mt-3 h-5 w-5 text-white transition-transform group-hover:translate-x-1.5" />
+            </span>
+          </Link>
+        ))}
+      </div>
+      </div>
     </div>
   );
 }

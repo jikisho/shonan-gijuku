@@ -2,23 +2,16 @@
 
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { use, useState, useEffect, useTransition } from "react";
 import {
   getCourse,
   getLoomEmbedUrl,
   getSlidesEmbedUrl,
 } from "@/data/courses";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  ExternalLink,
-  Play,
-  Presentation,
-  ChevronRight,
-} from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { ExternalLink, Play, Presentation } from "lucide-react";
+import { Art, ArtTile } from "@/components/Art";
+import PageHero from "@/components/PageHero";
+import { TINTS, lessonArt } from "@/lib/art";
 import { FadeIn } from "@/components/PageMotion";
 import { toggleLessonProgress, getCompletedLessons, migrateLocalStorageProgress } from "@/app/actions/progress";
 
@@ -89,103 +82,24 @@ export default function LessonPage({
     : "";
   return (
     <div>
-      {/* Hero Cover */}
-      <div className="relative w-full h-56 md:h-64 overflow-hidden">
-        {/* base dark layer */}
-        <div className="absolute inset-0 bg-[oklch(0.07_0.01_265)]" />
-
-        {/* radial glow from accent color */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background: `radial-gradient(ellipse 80% 120% at 20% 60%, ${course.accentColor}28 0%, transparent 70%)`,
-          }}
-        />
-        <div
-          className="absolute inset-0"
-          style={{
-            background: `linear-gradient(135deg, ${course.accentColor}18 0%, transparent 55%)`,
-          }}
-        />
-
-        {/* decorative large number */}
-        <div
-          className="absolute right-6 top-1/2 -translate-y-1/2 font-mono font-black leading-none select-none pointer-events-none"
-          style={{
-            fontSize: "clamp(6rem, 18vw, 14rem)",
-            color: `${course.accentColor}12`,
-            letterSpacing: "-0.05em",
-          }}
-        >
-          {String(lesson.number).padStart(2, "0")}
-        </div>
-
-        {/* subtle grid lines */}
-        <div
-          className="absolute inset-0 opacity-[0.04]"
-          style={{
-            backgroundImage: `linear-gradient(${course.accentColor} 1px, transparent 1px), linear-gradient(90deg, ${course.accentColor} 1px, transparent 1px)`,
-            backgroundSize: "40px 40px",
-          }}
-        />
-
-        {/* bottom fade */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[oklch(0.07_0.01_265)] via-transparent to-transparent" />
-
-        {/* breadcrumb */}
-        <nav className="absolute top-5 left-6 flex items-center gap-1.5 text-xs text-white/30">
-          <Link href="/dashboard" className="hover:text-white/60 transition-colors">
-            ダッシュボード
-          </Link>
-          <ChevronRight className="w-3 h-3" />
-          <Link
-            href={`/courses/${courseId}`}
-            className="hover:text-white/60 transition-colors"
-          >
-            {course.shortTitle}
-          </Link>
-          <ChevronRight className="w-3 h-3" />
-          <span className="text-white/50">No.{lesson.number}</span>
-        </nav>
-
-        {/* accent line */}
-        <div
-          className="absolute bottom-0 left-0 h-[2px] w-24"
-          style={{ background: `linear-gradient(90deg, ${course.accentColor}, transparent)` }}
-        />
-
-        {/* Title overlay */}
-        <div className="absolute bottom-0 left-0 right-0 px-8 pb-7">
-          <Badge
-            variant="outline"
-            className="text-[10px] border-white/10 text-white/35 mb-2"
-          >
-            {lesson.phaseLabel}
-          </Badge>
-          <h1
-            className="text-2xl md:text-3xl font-bold text-white leading-tight"
-            style={{ fontFamily: "var(--font-serif)" }}
-          >
-            {lesson.title}
-          </h1>
-        </div>
-      </div>
+      <PageHero
+        back={`/courses/${courseId}`}
+        backLabel={`${course.shortTitle}のレッスン一覧`}
+        eyebrow={`No.${String(lesson.number).padStart(2, "0")}　${lesson.phaseLabel}`}
+        title={lesson.title}
+        lead={lesson.description}
+        arts={[lessonArt(courseId, lessonId)]}
+        tint={TINTS[courseId]}
+      />
 
       <div className="p-4 md:p-8 max-w-4xl mx-auto">
       <FadeIn>
-        {/* description */}
-        <div className="mb-6">
-          <p className="text-sm text-white/50 leading-relaxed">
-            {lesson.description}
-          </p>
-        </div>
-
         {/* Loom Video */}
         {loomEmbedUrl && (
           <FadeIn delay={0.1} className="mb-6">
             <div className="flex items-center gap-2 mb-3">
               <Play className="w-4 h-4 text-amber-400" />
-              <h2 className="text-sm font-semibold text-white/70">解説動画</h2>
+              <h2 className="text-base font-bold text-white">解説動画</h2>
             </div>
             <div className="video-container shadow-2xl shadow-black/50">
               <iframe
@@ -200,7 +114,7 @@ export default function LessonPage({
                 href={lesson.loomUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 mt-2 text-[11px] text-white/25 hover:text-white/50 transition-colors"
+                className="inline-flex items-center gap-1 mt-2 text-[11px] text-white/65 hover:text-white/50 transition-colors"
               >
                 <ExternalLink className="w-3 h-3" />
                 Loomで開く
@@ -212,8 +126,8 @@ export default function LessonPage({
         {/* No video placeholder */}
         {!loomEmbedUrl && (
           <FadeIn delay={0.1} className="mb-6 rounded-xl border border-dashed border-white/10 bg-white/2 flex flex-col items-center justify-center py-14 text-center">
-            <Play className="w-8 h-8 text-white/10 mb-3" />
-            <p className="text-sm text-white/20">動画は準備中です</p>
+            <Art name={lessonArt(courseId, lessonId)} className="w-32 mb-3" />
+            <p className="text-sm text-white/75">動画は準備中です。下のまとめで先に学べます。</p>
           </FadeIn>
         )}
 
@@ -222,7 +136,7 @@ export default function LessonPage({
           <FadeIn delay={0.2} className="mb-6">
             <div className="flex items-center gap-2 mb-3">
               <Presentation className="w-4 h-4 text-blue-400" />
-              <h2 className="text-sm font-semibold text-white/70">スライド資料</h2>
+              <h2 className="text-base font-bold text-white">スライド資料</h2>
             </div>
             <div className="video-container shadow-2xl shadow-black/50">
               <iframe
@@ -236,7 +150,7 @@ export default function LessonPage({
               href={lesson.slidesUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 mt-2 text-[11px] text-white/25 hover:text-white/50 transition-colors"
+              className="inline-flex items-center gap-1 mt-2 text-[11px] text-white/65 hover:text-white/50 transition-colors"
             >
               <ExternalLink className="w-3 h-3" />
               Google Slidesで開く
@@ -247,18 +161,18 @@ export default function LessonPage({
         {/* Details — detailed explanation per point */}
         {lesson.details && lesson.details.length > 0 && (
           <FadeIn delay={0.25} className="mb-6">
-            <h2 className="text-sm font-semibold text-white/70 mb-3">
-              📖 詳細解説
+            <h2 className="display text-xl text-white mb-4 mt-10">
+              詳細解説
             </h2>
             <div className="space-y-3">
               {lesson.details.map((d, i) => (
                 <div
                   key={i}
-                  className="glass-card rounded-xl p-4 border-l-2"
-                  style={{ borderColor: `${course.accentColor}60` }}
+                  className="bg-[#111b46] p-5 border-l-4"
+                  style={{ borderColor: `${course.accentColor}` }}
                 >
                   <p className="text-sm font-semibold text-white/90 mb-1.5">{d.point}</p>
-                  <p className="text-sm text-white/55 leading-relaxed">{d.explanation}</p>
+                  <p className="text-sm text-white/80 leading-relaxed">{d.explanation}</p>
                 </div>
               ))}
             </div>
@@ -268,10 +182,10 @@ export default function LessonPage({
         {/* Key Points */}
         {lesson.keyPoints.length > 0 && (
           <FadeIn delay={0.3} className="mb-8">
-            <h2 className="text-sm font-semibold text-white/70 mb-3">
-              📌 まとめ
+            <h2 className="display text-xl text-white mb-4 mt-10">
+              まとめ
             </h2>
-            <div className="glass-card rounded-xl p-5 space-y-3">
+            <div className="bg-[#111b46] p-5 md:p-6 space-y-4">
               {lesson.keyPoints.map((point, i) => (
                 <div key={i} className="flex items-start gap-3">
                   <div
@@ -280,48 +194,44 @@ export default function LessonPage({
                   >
                     <span className="text-[10px] font-bold" style={{ color: course.accentColor }}>{i + 1}</span>
                   </div>
-                  <p className="text-sm text-white/70 leading-relaxed">{point}</p>
+                  <p className="text-[15px] text-white/90 leading-relaxed">{point}</p>
                 </div>
               ))}
             </div>
           </FadeIn>
         )}
 
-        {/* Mark complete + navigation */}
-        <FadeIn delay={0.35} className="flex items-center justify-between pt-6 border-t border-white/5">
-          <motion.button
-            whileTap={{ scale: 0.96 }}
-            onClick={toggleComplete}
-            disabled={isPending}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${
-              isDone
-                ? "bg-green-500/20 border border-green-500/30 text-green-400"
-                : "bg-white/5 border border-white/10 text-white/50 hover:bg-green-500/10 hover:border-green-500/20 hover:text-green-400"
-            }`}
-          >
-            <CheckCircle2 className={`w-4 h-4 ${isDone ? "text-green-400" : "text-white/30"}`} />
-            {isPending ? "保存中..." : isDone ? "完了済み ✓" : "完了にする"}
-          </motion.button>
-
-          <div className="flex gap-3">
-            {prevLesson && (
-              <Link href={`/courses/${courseId}/${prevLesson.id}`}>
-                <button className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-white/10 text-white/50 text-sm hover:text-white/80 hover:border-white/20 transition-colors">
-                  <ArrowLeft className="w-3.5 h-3.5" />
-                  前へ
-                </button>
-              </Link>
-            )}
-            {nextLesson && (
-              <Link href={`/courses/${courseId}/${nextLesson.id}`}>
-                <button className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-amber-600/20 border border-amber-500/20 text-amber-400 text-sm font-medium hover:from-amber-500/30 hover:to-amber-600/30 transition-colors">
-                  次へ
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </Link>
-            )}
-          </div>
+        {/* 完了と前後のレッスン */}
+        <FadeIn delay={0.35} className="mt-12 flex flex-col items-center gap-4 bg-(image:--brand) px-5 py-8 text-center">
+          {isDone && <span className="hanko w-20 text-4xl" aria-hidden="true">済</span>}
+          <p className="display text-xl text-white">{isDone ? "このレッスンは完了！" : "見終わったら、スタンプを押そう"}</p>
+          <button type="button" onClick={toggleComplete} disabled={isPending} className={`btn-arrow disabled:opacity-60 ${isDone ? "" : "light"}`}>
+            {isPending ? "保存中..." : isDone ? "未完了に戻す" : "完了にする"}
+          </button>
         </FadeIn>
+
+        <nav aria-label="前後のレッスン" className="mt-5 grid gap-4 sm:grid-cols-2">
+          {[
+            { lesson: prevLesson, label: "前のレッスン" },
+            { lesson: nextLesson, label: "次のレッスン" },
+          ].map(({ lesson: l, label }) =>
+            l ? (
+              <Link
+                key={label}
+                href={`/courses/${courseId}/${l.id}`}
+                className="group flex items-stretch border border-white/15 bg-[#111b46] transition-colors hover:border-white/50 focus-visible:outline-3 focus-visible:outline-[#ffe76a]"
+              >
+                <ArtTile name={lessonArt(courseId, l.id)} tint={TINTS[courseId]} className="w-24 shrink-0" />
+                <span className="min-w-0 flex-1 p-4">
+                  <span className="block text-xs font-bold text-[#ffe76a]">{label}</span>
+                  <span className="mt-1 block text-[15px] font-bold leading-snug text-white">No.{l.number} {l.title}</span>
+                </span>
+              </Link>
+            ) : (
+              <span key={label} className="hidden sm:block" />
+            )
+          )}
+        </nav>
       </FadeIn>
       </div>
     </div>

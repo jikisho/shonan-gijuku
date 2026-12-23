@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
@@ -8,7 +9,6 @@ import {
   BookOpen,
   Brain,
   ChevronRight,
-  GraduationCap,
   FileText,
   PenLine,
   Paperclip,
@@ -38,22 +38,17 @@ export default function SidebarContent({ onClose, isTeacher }: SidebarContentPro
   const pathname = usePathname();
 
   return (
-    <aside className="w-64 h-full flex flex-col border-r border-white/5 bg-[oklch(0.09_0.012_265)]">
+    <aside className="w-64 h-full flex flex-col border-r border-white/10 bg-[#0d1640]">
       {/* Logo */}
-      <div className="flex items-center justify-between px-6 py-6 border-b border-white/5">
-        <Link href="/dashboard" onClick={handleClose} className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 to-amber-700 flex items-center justify-center shrink-0">
-            <GraduationCap className="w-5 h-5 text-white" />
-          </div>
-          <div>
-            <p className="text-sm font-bold tracking-wide text-white">湘南義塾</p>
-            <p className="text-[10px] text-white/40 tracking-wider">SFC AO 完全攻略</p>
-          </div>
+      <div className="flex items-center justify-between bg-[#f6f3ec] px-5 py-5">
+        <Link href="/dashboard" onClick={handleClose}>
+          <Image src="/art/logo.webp" alt="湘南義塾" width={900} height={222} unoptimized priority className="w-40" />
         </Link>
         <button
           onClick={handleClose}
-          className="md:hidden p-1 text-white/30 hover:text-white/60 transition-colors"
+          className="md:hidden p-2 text-[#001e62] transition-colors"
         >
+          <span className="sr-only">メニューを閉じる</span>
           <X className="w-5 h-5" />
         </button>
       </div>
@@ -68,20 +63,20 @@ export default function SidebarContent({ onClose, isTeacher }: SidebarContentPro
                 whileHover={{ x: 2 }}
                 whileTap={{ scale: 0.98 }}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors",
+                  "flex items-center gap-3 px-3 py-2.5 text-sm transition-colors",
                   isActive
-                    ? "bg-amber-500/10 text-amber-400 font-medium"
-                    : "text-white/50 hover:text-white/80 hover:bg-white/5"
+                    ? "bg-(image:--brand) text-white font-bold"
+                    : "text-white/80 hover:text-white hover:bg-white/10"
                 )}
               >
                 <item.icon
                   className={cn(
                     "w-4 h-4 shrink-0",
-                    isActive ? "text-amber-400" : (item.color ?? "text-white/40")
+                    isActive ? "text-white" : (item.color ?? "text-white/70")
                   )}
                 />
                 <span className="flex-1">{item.label}</span>
-                {isActive && <ChevronRight className="w-3 h-3 text-amber-400/60" />}
+                {isActive && <ChevronRight className="w-3 h-3 text-white" />}
               </motion.div>
             </Link>
           );
@@ -96,19 +91,19 @@ export default function SidebarContent({ onClose, isTeacher }: SidebarContentPro
                 whileHover={{ x: 2 }}
                 whileTap={{ scale: 0.98 }}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors",
+                  "flex items-center gap-3 px-3 py-2.5 text-sm transition-colors",
                   isActive
-                    ? "bg-amber-500/10 text-amber-400 font-medium"
-                    : "text-white/50 hover:text-white/80 hover:bg-white/5"
+                    ? "bg-(image:--brand) text-white font-bold"
+                    : "text-white/80 hover:text-white hover:bg-white/10"
                 )}
               >
                 <ShieldCheck
                   className={cn(
-                    "w-4 h-4 shrink-0 text-amber-400"
+                    isActive ? "w-4 h-4 shrink-0 text-white" : "w-4 h-4 shrink-0 text-amber-400"
                   )}
                 />
                 <span className="flex-1">管理画面</span>
-                {isActive && <ChevronRight className="w-3 h-3 text-amber-400/60" />}
+                {isActive && <ChevronRight className="w-3 h-3 text-white" />}
               </motion.div>
             </Link>
           );
@@ -117,7 +112,7 @@ export default function SidebarContent({ onClose, isTeacher }: SidebarContentPro
 
       {/* Footer */}
       <div className="px-6 py-4 border-t border-white/5">
-        <p className="text-[10px] text-white/20 text-center">© 2025 湘南義塾</p>
+        <p className="text-xs text-white/60 text-center">© 2026 湘南義塾</p>
       </div>
     </aside>
   );

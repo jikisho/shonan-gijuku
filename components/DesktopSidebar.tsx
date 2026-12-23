@@ -6,7 +6,7 @@ interface DesktopSidebarProps {
 
 export default function DesktopSidebar({ isTeacher }: DesktopSidebarProps) {
   return (
-    <div className="hidden md:flex w-64 min-h-screen flex-col shrink-0">
+    <div className="hidden md:flex sticky top-0 h-screen w-64 flex-col shrink-0">
       <SidebarContent isTeacher={isTeacher} />
     </div>
   );

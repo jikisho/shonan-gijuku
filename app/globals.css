@@ -140,8 +140,8 @@
 /* 進捗タワーの台座 */
 .tower-panel {
   background:
-    radial-gradient(ellipse at 74% 55%, oklch(0.27 0.075 265) 0%, transparent 62%),
-    oklch(0.11 0.02 265);
+    radial-gradient(ellipse at 74% 55%, #2b438f 0%, transparent 64%),
+    #111b46;
 }
 
 /* 厚みがあり、押すと沈むボタン */
@@ -162,4 +162,151 @@
 .btn-3d:focus-visible {
   outline: 2px solid #fcd34d;
   outline-offset: 4px;
+}
+
+/* ─── アプリ内の画面。ホームページと同じ紺・紫・赤と方眼紙を使う ─── */
+.app-shell {
+  --navy: #001e62;
+  --plum: #6c3576;
+  --red: #c63527;
+  --paper: #f6f3ec;
+  --brand: linear-gradient(100deg, #0a2f8a, var(--plum) 56%, var(--red));
+  --background: #0a1130;
+  background:
+    linear-gradient(rgba(150, 175, 255, 0.045) 1px, transparent 1px) 0 0 / 100% 44px,
+    linear-gradient(90deg, rgba(150, 175, 255, 0.045) 1px, transparent 1px) 0 0 / 44px 100%,
+    #0a1130;
+}
+.app-shell :is(h1, h2, h3, .display) { word-break: auto-phrase; }
+.rise { animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+@keyframes rise { from { translate: 0 18px; } }
+.display {
+  font-weight: 900;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  font-feature-settings: "palt";
+  text-wrap: balance;
+}
+.num {
+  font-family: var(--font-num), "Noto Sans JP", sans-serif;
+  font-weight: 700;
+  line-height: 1;
+}
+.paper-grid {
+  background:
+    linear-gradient(rgba(0, 30, 98, 0.07) 1px, transparent 1px) 0 0 / 100% 22px,
+    linear-gradient(90deg, rgba(0, 30, 98, 0.07) 1px, transparent 1px) 0 0 / 22px 100%,
+    linear-gradient(160deg, #fffdf8 10%, var(--tint, #e4e9f7));
+}
+.page-hero {
+  position: relative;
+  display: grid;
+  overflow: hidden;
+  background:
+    linear-gradient(rgba(0, 30, 98, 0.08) 1px, transparent 1px) 0 0 / 100% 32px,
+    linear-gradient(90deg, rgba(0, 30, 98, 0.08) 1px, transparent 1px) 0 0 / 32px 100%,
+    linear-gradient(120deg, #fffdf8 40%, var(--tint, #ffe9d6));
+}
+.page-hero-band {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 20px 20px 34px;
+  background: var(--brand);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), 50% 100%, 0 calc(100% - 20px));
+}
+.page-hero-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 210px;
+  width: min(100%, 340px);
+  margin-inline: auto;
+}
+@media (min-width: 1024px) {
+  .page-hero {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    min-height: 370px;
+  }
+  .page-hero-band {
+    padding: 28px 96px 28px 40px;
+    clip-path: polygon(0 0, calc(100% - 56px) 0, 100% 50%, calc(100% - 56px) 100%, 0 100%);
+  }
+  .page-hero-art {
+    height: 370px;
+    width: min(100%, 440px);
+    align-self: center;
+  }
+}
+
+/* 矢の形のボタン */
+.btn-arrow {
+  display: inline-flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 12px 44px 12px 22px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--red);
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 0 100%);
+  transition: padding-right 0.25s, background 0.25s;
+}
+.btn-arrow:hover { padding-right: 58px; background: #dd4030; }
+.btn-arrow:focus-visible { outline: 3px solid #ffe76a; outline-offset: -5px; }
+.btn-arrow.light { color: var(--navy); background: #fff; }
+.btn-arrow.light:hover { background: #ffe76a; }
+
+/* 完了のハンコ */
+.hanko {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border: 3px solid var(--red);
+  border-radius: 50%;
+  color: var(--red);
+  background: rgba(255, 253, 248, 0.88);
+  box-shadow: inset 0 0 0 2px #fffdf8, inset 0 0 0 3.5px var(--red);
+  font-family: var(--font-serif), serif;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(-12deg);
+}
+
+/* クリップボードに留めた紙。ホームページのコーチ紹介と同じ形 */
+.board {
+  position: relative;
+  color: var(--navy);
+  background: var(--paper);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32);
+  transition: transform 0.25s ease-out, box-shadow 0.25s ease-out;
+}
+.board::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: -10px;
+  width: 40%;
+  max-width: 110px;
+  height: 20px;
+  translate: -50%;
+  background: linear-gradient(90deg, #2b55c4, #1d3f9f);
+  clip-path: polygon(0 34%, 30% 34%, 34% 0, 66% 0, 70% 34%, 100% 34%, 100% 100%, 0 100%);
+}
+button.board:hover,
+a.board:hover,
+.board.lift:hover {
+  transform: translateY(-5px) rotate(-0.6deg);
+  box-shadow: 0 20px 34px rgba(0, 0, 0, 0.42);
+}
+button.board:focus-visible,
+a.board:focus-visible { outline: 3px solid #ffe76a; outline-offset: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: none; }
+  .board, .btn-arrow { transition: none; }
+  button.board:hover, a.board:hover, .board.lift:hover { transform: none; }
+  .btn-arrow:hover { padding-right: 44px; }
 }

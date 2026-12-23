@@ -11,29 +11,29 @@ import { createClient } from "@/lib/supabase/client";
 
 // ── helpers ──────────────────────────────────────────────────────────
 const inputCls = "bg-transparent text-white/80 placeholder-white/15 text-xs focus:outline-none w-full px-2 py-1.5";
-const thCls = (w?: string) => `text-[9px] text-white/30 font-semibold px-2 py-2 text-left border-r border-white/8 last:border-r-0${w ? ` ${w}` : ""}`;
+const thCls = (w?: string) => `text-[11px] text-white/70 font-semibold px-2 py-2 text-left border-r border-white/8 last:border-r-0${w ? ` ${w}` : ""}`;
 
 function CharCount({ val, max, warn }: { val: string; max: number; warn?: number }) {
   const n = val.length;
   const over = n > (warn ?? max * 0.9);
-  return <span className={`text-[10px] ${over ? "text-amber-400" : "text-white/20"}`}>{n} / {max}字</span>;
+  return <span className={`text-xs ${over ? "text-amber-400" : "text-white/70"}`}>{n} / {max}字</span>;
 }
 
 // ── section definitions ───────────────────────────────────────────────
 const sections = [
-  { id: "enrollmentPeriod", label: "📅 入学時期", en: "Enrollment Period", sub: "必須" },
-  { id: "academics",        label: "🎓 学歴",     en: "Academic Background", sub: "小学校入学〜高校卒業" },
-  { id: "overseas",         label: "✈️ 日本国外の滞在・居住歴", en: "Stay / Residency Outside Japan", sub: "観光旅行を除く" },
-  { id: "juniorHighPath",   label: "🔀 中学卒業後の進路",       en: "Path After Junior High", sub: "コース・クラス・カリキュラムの選択理由 200字" },
-  { id: "selfEval",         label: "📝 活動報告 自己評価",       en: "Self-Evaluation of Achievements", sub: "最も自己評価した活動と理由 200字" },
-  { id: "activities",       label: "📋 活動記録",                en: "List of Achievements", sub: "10件まで・◎は特に報告したい3つ" },
-  { id: "optionalMaterials",label: "📎 任意提出資料 200字要約",  en: "Optional Materials Summary", sub: "各資料を200字以内でアピール" },
-  { id: "orgs",             label: "🏫 学校その他の団体等における主な活動歴", en: "Record of Activities at School and in Other Organizations", sub: "◎は特記したい3つ" },
-  { id: "competitions",     label: "🏆 各種競技・コンクール・懸賞論文等参加歴", en: "Competitions, Contests, Essay Contests, etc.", sub: "◎は特記したい3つ" },
-  { id: "groupRole",        label: "👥 団体活動・競技における役割と実績", en: "Group Activities and Competitions", sub: "100字以内" },
-  { id: "sports",           label: "⚽ スポーツ競技における特に優れた運動能力", en: "Competitive Sports Abilities / Records", sub: "100字以内（他と重複可）" },
-  { id: "qualifications",   label: "📜 資格・検定・段位等の取得", en: "Qualifications, Proficiency Tests, Ranks", sub: "5件まで（活動記録と重複可）" },
-  { id: "other",            label: "💬 その他",                  en: "Additional Information", sub: "500字以内" },
+  { id: "enrollmentPeriod", label: "入学時期", en: "Enrollment Period", sub: "必須" },
+  { id: "academics",        label: "学歴",     en: "Academic Background", sub: "小学校入学〜高校卒業" },
+  { id: "overseas",         label: "日本国外の滞在・居住歴", en: "Stay / Residency Outside Japan", sub: "観光旅行を除く" },
+  { id: "juniorHighPath",   label: "中学卒業後の進路",       en: "Path After Junior High", sub: "コース・クラス・カリキュラムの選択理由 200字" },
+  { id: "selfEval",         label: "活動報告 自己評価",       en: "Self-Evaluation of Achievements", sub: "最も自己評価した活動と理由 200字" },
+  { id: "activities",       label: "活動記録",                en: "List of Achievements", sub: "10件まで・◎は特に報告したい3つ" },
+  { id: "optionalMaterials",label: "任意提出資料 200字要約",  en: "Optional Materials Summary", sub: "各資料を200字以内でアピール" },
+  { id: "orgs",             label: "学校その他の団体等における主な活動歴", en: "Record of Activities at School and in Other Organizations", sub: "◎は特記したい3つ" },
+  { id: "competitions",     label: "各種競技・コンクール・懸賞論文等参加歴", en: "Competitions, Contests, Essay Contests, etc.", sub: "◎は特記したい3つ" },
+  { id: "groupRole",        label: "団体活動・競技における役割と実績", en: "Group Activities and Competitions", sub: "100字以内" },
+  { id: "sports",           label: "スポーツ競技における特に優れた運動能力", en: "Competitive Sports Abilities / Records", sub: "100字以内（他と重複可）" },
+  { id: "qualifications",   label: "資格・検定・段位等の取得", en: "Qualifications, Proficiency Tests, Ranks", sub: "5件まで（活動記録と重複可）" },
+  { id: "other",            label: "その他",                  en: "Additional Information", sub: "500字以内" },
 ];
 
 // ── SectionContent（コンポーネント外で定義してアンマウントバグを防ぐ）──
@@ -46,17 +46,17 @@ function SectionContent({ id, data, mut }: { id: string; data: ActivityData; mut
       <div className="flex flex-col sm:flex-row gap-3">
         {(["april", "september"] as const).map((v) => (
           <button key={v} onClick={() => mut((p) => ({ ...p, enrollmentPeriod: p.enrollmentPeriod === v ? "" : v }))}
-            className={`flex items-center gap-2 px-4 py-3 rounded-xl border text-sm transition-colors ${data.enrollmentPeriod === v ? "border-blue-500/40 bg-blue-500/10 text-blue-300" : "border-white/10 bg-white/3 text-white/50"}`}>
+            className={`flex items-center gap-2 px-4 py-3 rounded-xl border text-sm transition-colors ${data.enrollmentPeriod === v ? "border-blue-500/40 bg-blue-500/10 text-blue-300" : "border-white/10 bg-white/3 text-white/70"}`}>
             <span className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center shrink-0 ${data.enrollmentPeriod === v ? "border-blue-400" : "border-white/20"}`}>
               {data.enrollmentPeriod === v && <span className="w-1.5 h-1.5 rounded-full bg-blue-400 block" />}
             </span>
-            {v === "april" ? "2024年04月入学（April 2024）" : "2024年09月入学（September 2024）"}
+            {v === "april" ? "2027年04月入学（April 2027）" : "2027年09月入学（September 2027）"}
           </button>
         ))}
       </div>
       <div className="rounded-xl border border-white/8 overflow-hidden">
         <div className="px-4 py-2 bg-white/4 border-b border-white/8 flex justify-between">
-          <p className="text-[10px] font-semibold text-white/40 uppercase tracking-wider">理由 Reason（必須）入学時期を選んだ理由＋入学までの学習計画</p>
+          <p className="text-xs font-semibold text-white/70 uppercase tracking-wider">理由 Reason（必須）入学時期を選んだ理由＋入学までの学習計画</p>
           <CharCount val={data.enrollmentReason} max={200} />
         </div>
         <textarea value={data.enrollmentReason} onChange={(e) => mut((p) => ({ ...p, enrollmentReason: e.target.value }))}
@@ -134,10 +134,10 @@ function SectionContent({ id, data, mut }: { id: string; data: ActivityData; mut
   // 中学卒業後の進路
   if (id === "juniorHighPath") return (
     <div className="px-5 py-5">
-      <p className="text-[11px] text-white/30 leading-relaxed mb-3 italic">複数のコース・クラス・カリキュラムがある場合、どれを選んだか・その理由を記入。なければ空欄でOK。</p>
+      <p className="text-[13px] text-white/70 leading-relaxed mb-3">複数のコース・クラス・カリキュラムがある場合、どれを選んだか・その理由を記入。なければ空欄でOK。</p>
       <div className="rounded-xl border border-white/8 overflow-hidden">
         <div className="px-4 py-2 bg-white/4 border-b border-white/8 flex justify-between">
-          <p className="text-[10px] font-semibold text-white/40 uppercase tracking-wider">コース・クラス選択の理由</p>
+          <p className="text-xs font-semibold text-white/70 uppercase tracking-wider">コース・クラス選択の理由</p>
           <CharCount val={data.juniorHighPath} max={200} />
         </div>
         <textarea value={data.juniorHighPath} onChange={(e) => mut((p) => ({ ...p, juniorHighPath: e.target.value }))}
@@ -150,10 +150,10 @@ function SectionContent({ id, data, mut }: { id: string; data: ActivityData; mut
   // 活動報告自己評価
   if (id === "selfEval") return (
     <div className="px-5 py-5">
-      <p className="text-[11px] text-white/30 leading-relaxed mb-3 italic">学業を含めたさまざまな活動の中で、最も自己評価した内容とその理由。別添資料がある場合は任意提出資料番号にチェック。</p>
+      <p className="text-[13px] text-white/70 leading-relaxed mb-3">学業を含めたさまざまな活動の中で、最も自己評価した内容とその理由。別添資料がある場合は任意提出資料番号にチェック。</p>
       <div className="rounded-xl border border-white/8 overflow-hidden">
         <div className="px-4 py-2 bg-white/4 border-b border-white/8 flex justify-between">
-          <p className="text-[10px] font-semibold text-white/40 uppercase tracking-wider">自己評価（Self-Evaluation of Achievements）</p>
+          <p className="text-xs font-semibold text-white/70 uppercase tracking-wider">自己評価（Self-Evaluation of Achievements）</p>
           <CharCount val={data.selfEval} max={200} />
         </div>
         <textarea value={data.selfEval} onChange={(e) => mut((p) => ({ ...p, selfEval: e.target.value }))}
@@ -167,7 +167,7 @@ function SectionContent({ id, data, mut }: { id: string; data: ActivityData; mut
   // 活動記録
   if (id === "activities") return (
     <div>
-      <p className="px-5 pt-4 pb-2 text-[11px] text-white/30 italic">中学校卒業後の取り組みと成果。10件以内。◎は特に報告したい活動や成果等を3つまで。</p>
+      <p className="px-5 pt-4 pb-2 text-[13px] text-white/70">中学校卒業後の取り組みと成果。10件以内。◎は特に報告したい活動や成果等を3つまで。</p>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[680px]">
           <thead>
@@ -178,7 +178,7 @@ function SectionContent({ id, data, mut }: { id: string; data: ActivityData; mut
               <th className={thCls("w-10")}>年齢</th>
               <th className={thCls()}>活動内容（35字以内）</th>
               <th className={thCls("w-12")}>資料番号</th>
-              <th className="text-[9px] text-white/30 font-semibold px-2 py-2 text-center w-8">◎</th>
+              <th className="text-[11px] text-white/70 font-semibold px-2 py-2 text-center w-8">◎</th>
             </tr>
           </thead>
           <tbody>
@@ -192,7 +192,7 @@ function SectionContent({ id, data, mut }: { id: string; data: ActivityData; mut
                 <td className="border-r border-white/8"><input value={row.docNumber} onChange={(e) => { const next = [...data.activities]; next[i] = { ...next[i], docNumber: e.target.value }; mut((p) => ({ ...p, activities: next })); }} placeholder="-" className={`${inputCls} text-center`} maxLength={2} /></td>
                 <td className="text-center px-2">
                   <button onClick={() => { const next = [...data.activities]; next[i] = { ...next[i], featured: !next[i].featured }; mut((p) => ({ ...p, activities: next })); }}
-                    className={`w-5 h-5 flex items-center justify-center mx-auto ${row.featured ? "text-amber-400" : "text-white/15"}`}>
+                    className={`w-5 h-5 flex items-center justify-center mx-auto ${row.featured ? "text-amber-400" : "text-white/70"}`}>
                     <Star className={`w-3.5 h-3.5 ${row.featured ? "fill-amber-400" : ""}`} />
                   </button>
                 </td>
@@ -207,11 +207,11 @@ function SectionContent({ id, data, mut }: { id: string; data: ActivityData; mut
   // 任意提出資料
   if (id === "optionalMaterials") return (
     <div className="px-5 py-5 space-y-3">
-      <p className="text-[11px] text-white/30 italic">各任意提出資料について、200字以内でその価値を的確にアピールしてください。この200字の出来によって、その資料が教授陣に実際に読まれるかどうかが決まります。</p>
+      <p className="text-[13px] text-white/70">各任意提出資料について、200字以内でその価値を的確にアピールしてください。この200字の出来によって、その資料が教授陣に実際に読まれるかどうかが決まります。</p>
       {data.optionalMaterials.map((mat, i) => (
         <div key={i} className="rounded-xl border border-white/8 overflow-hidden">
           <div className="px-4 py-2 bg-white/4 border-b border-white/8 flex justify-between">
-            <p className="text-[10px] font-semibold text-white/40">資料 {mat.number}</p>
+            <p className="text-xs font-semibold text-white/70">資料 {mat.number}</p>
             <CharCount val={mat.summary} max={200} />
           </div>
           <textarea value={mat.summary} onChange={(e) => { const next = [...data.optionalMaterials]; next[i] = { ...next[i], summary: e.target.value }; mut((p) => ({ ...p, optionalMaterials: next })); }}
@@ -226,7 +226,7 @@ function SectionContent({ id, data, mut }: { id: string; data: ActivityData; mut
   // 学校・団体等
   if (id === "orgs") return (
     <div>
-      <p className="px-5 pt-4 pb-2 text-[11px] text-white/30 italic">部活・委員会・NPO等。活動記録と重複可。◎は特記したい3つまで。</p>
+      <p className="px-5 pt-4 pb-2 text-[13px] text-white/70">部活・委員会・NPO等。活動記録と重複可。◎は特記したい3つまで。</p>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[780px]">
           <thead>
@@ -240,7 +240,7 @@ function SectionContent({ id, data, mut }: { id: string; data: ActivityData; mut
               <th className={thCls()}>組織名（20字以内）</th>
               <th className={thCls("w-20")}>役職（10字）</th>
               <th className={thCls("w-12")}>資料番号</th>
-              <th className="text-[9px] text-white/30 font-semibold px-2 py-2 text-center w-8">◎</th>
+              <th className="text-[11px] text-white/70 font-semibold px-2 py-2 text-center w-8">◎</th>
             </tr>
           </thead>
           <tbody>
@@ -257,7 +257,7 @@ function SectionContent({ id, data, mut }: { id: string; data: ActivityData; mut
                 <td className="border-r border-white/8"><input value={row.docNumber} onChange={(e) => { const next = [...data.orgs]; next[i] = { ...next[i], docNumber: e.target.value }; mut((p) => ({ ...p, orgs: next })); }} placeholder="-" className={`${inputCls} text-center`} maxLength={2} /></td>
                 <td className="text-center px-2">
                   <button onClick={() => { const next = [...data.orgs]; next[i] = { ...next[i], featured: !next[i].featured }; mut((p) => ({ ...p, orgs: next })); }}
-                    className={`w-5 h-5 flex items-center justify-center mx-auto ${row.featured ? "text-amber-400" : "text-white/15"}`}>
+                    className={`w-5 h-5 flex items-center justify-center mx-auto ${row.featured ? "text-amber-400" : "text-white/70"}`}>
                     <Star className={`w-3.5 h-3.5 ${row.featured ? "fill-amber-400" : ""}`} />
                   </button>
                 </td>
@@ -272,7 +272,7 @@ function SectionContent({ id, data, mut }: { id: string; data: ActivityData; mut
   // 競技・コンクール
   if (id === "competitions") return (
     <div>
-      <p className="px-5 pt-4 pb-2 text-[11px] text-white/30 italic">活動記録と重複可。◎は特記したい3つまで。</p>
+      <p className="px-5 pt-4 pb-2 text-[13px] text-white/70">活動記録と重複可。◎は特記したい3つまで。</p>
       <div className="overflow-x-auto">
         <table className="w-full min-w-[760px]">
           <thead>
@@ -284,7 +284,7 @@ function SectionContent({ id, data, mut }: { id: string; data: ActivityData; mut
               <th className={thCls("w-28")}>主催機関（30字）</th>
               <th className={thCls("w-24")}>成績・結果（20字）</th>
               <th className={thCls("w-12")}>資料番号</th>
-              <th className="text-[9px] text-white/30 font-semibold px-2 py-2 text-center w-8">◎</th>
+              <th className="text-[11px] text-white/70 font-semibold px-2 py-2 text-center w-8">◎</th>
             </tr>
           </thead>
           <tbody>
@@ -299,7 +299,7 @@ function SectionContent({ id, data, mut }: { id: string; data: ActivityData; mut
                 <td className="border-r border-white/8"><input value={row.docNumber} onChange={(e) => { const next = [...data.competitions]; next[i] = { ...next[i], docNumber: e.target.value }; mut((p) => ({ ...p, competitions: next })); }} placeholder="-" className={`${inputCls} text-center`} maxLength={2} /></td>
                 <td className="text-center px-2">
                   <button onClick={() => { const next = [...data.competitions]; next[i] = { ...next[i], featured: !next[i].featured }; mut((p) => ({ ...p, competitions: next })); }}
-                    className={`w-5 h-5 flex items-center justify-center mx-auto ${row.featured ? "text-amber-400" : "text-white/15"}`}>
+                    className={`w-5 h-5 flex items-center justify-center mx-auto ${row.featured ? "text-amber-400" : "text-white/70"}`}>
                     <Star className={`w-3.5 h-3.5 ${row.featured ? "fill-amber-400" : ""}`} />
                   </button>
                 </td>
@@ -316,7 +316,7 @@ function SectionContent({ id, data, mut }: { id: string; data: ActivityData; mut
     <div className="px-5 py-5">
       <div className="rounded-xl border border-white/8 overflow-hidden">
         <div className="px-4 py-2 bg-white/4 border-b border-white/8 flex justify-between">
-          <p className="text-[10px] font-semibold text-white/40 uppercase tracking-wider">団体における役割と実績（Group Activities and Competitions）</p>
+          <p className="text-xs font-semibold text-white/70 uppercase tracking-wider">団体における役割と実績（Group Activities and Competitions）</p>
           <CharCount val={data.groupRole} max={100} warn={85} />
         </div>
         <textarea value={data.groupRole} onChange={(e) => mut((p) => ({ ...p, groupRole: e.target.value }))}
@@ -331,7 +331,7 @@ function SectionContent({ id, data, mut }: { id: string; data: ActivityData; mut
     <div className="px-5 py-5">
       <div className="rounded-xl border border-white/8 overflow-hidden">
         <div className="px-4 py-2 bg-white/4 border-b border-white/8 flex justify-between">
-          <p className="text-[10px] font-semibold text-white/40 uppercase tracking-wider">特に優れた運動能力・内容・記録（Competitive Sports Abilities）</p>
+          <p className="text-xs font-semibold text-white/70 uppercase tracking-wider">特に優れた運動能力・内容・記録（Competitive Sports Abilities）</p>
           <CharCount val={data.sports} max={100} warn={85} />
         </div>
         <textarea value={data.sports} onChange={(e) => mut((p) => ({ ...p, sports: e.target.value }))}
@@ -378,7 +378,7 @@ function SectionContent({ id, data, mut }: { id: string; data: ActivityData; mut
     <div className="px-5 py-5">
       <div className="rounded-xl border border-white/8 overflow-hidden">
         <div className="px-4 py-2 bg-white/4 border-b border-white/8 flex justify-between">
-          <p className="text-[10px] font-semibold text-white/40 uppercase tracking-wider">その他（Additional Information）</p>
+          <p className="text-xs font-semibold text-white/70 uppercase tracking-wider">その他（Additional Information）</p>
           <CharCount val={data.other} max={500} warn={450} />
         </div>
         <textarea value={data.other} onChange={(e) => mut((p) => ({ ...p, other: e.target.value }))}
@@ -511,7 +511,7 @@ export default function ActivityWorksheet() {
     <div className="space-y-3">
       {/* 保存・共有ボタン */}
       <div className="flex gap-2 justify-end mb-2">
-        <button onClick={handleShare} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white/50 text-xs hover:bg-white/10 transition-colors">
+        <button onClick={handleShare} className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white/70 text-xs hover:bg-white/10 transition-colors">
           {shareState === "copied" ? <Link2 className="w-3.5 h-3.5 text-green-400" /> : <Share2 className="w-3.5 h-3.5" />}
           {shareState === "copied" ? "コピー済み" : "共有"}
         </button>
@@ -523,16 +523,16 @@ export default function ActivityWorksheet() {
 
       {/* セクションアコーディオン */}
       {sections.map((sec) => (
-        <div key={sec.id} className="glass-card rounded-2xl overflow-hidden">
+        <div key={sec.id} className="border border-white/15 bg-[#111b46] overflow-hidden">
           <button onClick={() => toggleSection(sec.id)}
             className="w-full flex items-center justify-between px-5 py-4 hover:bg-white/3 transition-colors">
             <div className="text-left">
-              <p className="text-sm font-semibold text-white/80">{sec.label}</p>
-              <p className="text-[10px] text-white/30 mt-0.5">{sec.en}{sec.sub ? ` — ${sec.sub}` : ""}</p>
+              <p className="text-[15px] font-bold text-white">{sec.label}</p>
+              <p className="text-xs text-white/70 mt-0.5">{sec.en}{sec.sub ? ` — ${sec.sub}` : ""}</p>
             </div>
             {openSections[sec.id]
-              ? <ChevronUp className="w-4 h-4 text-white/20 shrink-0" />
-              : <ChevronDown className="w-4 h-4 text-white/20 shrink-0" />}
+              ? <ChevronUp className="w-4 h-4 text-white/70 shrink-0" />
+              : <ChevronDown className="w-4 h-4 text-white/70 shrink-0" />}
           </button>
           <AnimatePresence>
             {openSections[sec.id] && (

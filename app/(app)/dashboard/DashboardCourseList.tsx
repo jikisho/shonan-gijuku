@@ -2,24 +2,10 @@
 
 import Link from "next/link";
 import { type Course } from "@/data/courses";
-import { ArrowRight, BookOpen, FileText, Paperclip, PenLine, type LucideIcon } from "lucide-react";
-import { Progress } from "@/components/ui/progress";
 import { FadeInList } from "@/components/PageMotion";
+import { ArtTile } from "@/components/Art";
 import TiltCard from "@/components/TiltCard";
-
-const phaseColors: Record<string, string> = {
-  statement: "from-blue-900/40 to-blue-800/20 border-blue-500/20",
-  activity: "from-green-900/40 to-green-800/20 border-green-500/20",
-  "free-writing": "from-orange-900/40 to-orange-800/20 border-orange-500/20",
-  optional: "from-purple-900/40 to-purple-800/20 border-purple-500/20",
-};
-
-const icons: Record<string, LucideIcon> = {
-  statement: FileText,
-  activity: BookOpen,
-  "free-writing": PenLine,
-  optional: Paperclip,
-};
+import { COURSE_ARTS, TINTS } from "@/lib/art";
 
 interface Props {
   courses: Course[];
@@ -28,30 +14,28 @@ interface Props {
 
 export default function DashboardCourseList({ courses, completed }: Props) {
   return (
-    <div className="grid md:grid-cols-2 gap-3 md:gap-4 mb-8 md:mb-10">
+    <div className="grid md:grid-cols-2 gap-4 md:gap-5 mb-8 md:mb-10">
       {courses.map((course, i) => {
-        const courseCompleted = course.lessons.filter((l) =>
-          completed.includes(`${course.id}-${l.id}`)
-        ).length;
-        const pct = Math.round((courseCompleted / course.totalLessons) * 100);
-        const Icon = icons[course.id] ?? FileText;
+        const done = course.lessons.filter((l) => completed.includes(`${course.id}-${l.id}`)).length;
         return (
-          <FadeInList key={course.id} index={i}>
-            <Link href={`/courses/${course.id}`}>
-              <TiltCard className={`rounded-2xl border p-6 bg-gradient-to-br ${phaseColors[course.id]}`}>
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <Icon className="w-6 h-6" style={{ color: course.accentColor }} />
-                    <h3 className="text-base font-bold text-white mt-2">{course.title}</h3>
-                    <p className="text-xs text-white/40 mt-1">{course.totalLessons} レッスン</p>
+          <FadeInList key={course.id} index={i} className="h-full">
+            <Link href={`/courses/${course.id}`} className="block h-full focus-visible:outline-3 focus-visible:outline-[#ffe76a]">
+              <TiltCard max={4} className="flex items-stretch border border-white/15 bg-[#111b46]">
+                <ArtTile name={COURSE_ARTS[course.id]?.[0] ?? "sheet"} tint={TINTS[course.id]} className="w-32 shrink-0 md:w-44" />
+                <div className="flex min-w-0 flex-1 flex-col p-4 md:p-5">
+                  <h3 className="text-lg font-bold leading-snug text-white md:text-xl">{course.title}</h3>
+                  <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-white/75">{course.description}</p>
+                  <div className="mt-auto pt-4">
+                    <p className="text-xs text-white/75">
+                      <span className="num text-3xl text-white">{done}</span> / {course.totalLessons} レッスン完了
+                    </p>
+                    <div className="mt-2 flex gap-[3px]" aria-hidden="true">
+                      {course.lessons.map((l, n) => (
+                        <span key={l.id} className="h-2 flex-1" style={{ background: n < done ? course.accentColor : "rgba(255,255,255,.16)" }} />
+                      ))}
+                    </div>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-white/60 shrink-0" />
                 </div>
-                <p className="text-xs text-white/60 leading-relaxed line-clamp-2 mb-4">
-                  {course.description}
-                </p>
-                <Progress value={pct} className="h-1 bg-white/10" />
-                <p className="text-[11px] text-white/50 mt-1.5">{courseCompleted} / {course.totalLessons} 完了</p>
               </TiltCard>
             </Link>
           </FadeInList>
