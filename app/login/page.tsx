@@ -1,11 +1,14 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { GraduationCap, Mail, Lock, ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+
+const PaperScene = dynamic(() => import("@/components/three/PaperScene"), { ssr: false });
 
 export default function LoginPage() {
   const router = useRouter();
@@ -33,20 +36,25 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[oklch(0.07_0.01_265)] flex items-center justify-center px-4">
+    <div className="min-h-screen bg-[oklch(0.07_0.01_265)] flex items-center justify-center px-4 lg:grid lg:grid-cols-2 lg:px-12 overflow-x-clip">
       <div
         className="fixed inset-0 pointer-events-none"
         style={{
           backgroundImage:
-            "radial-gradient(circle at 50% 50%, oklch(0.15 0.04 265 / 0.4) 0%, transparent 60%)",
+            "radial-gradient(circle at 28% 50%, oklch(0.24 0.07 265 / 0.7) 0%, transparent 55%)",
         }}
       />
+
+      {/* スマホでは入力を優先し、表示しない */}
+      <div className="relative hidden lg:block h-[min(42rem,85vh)]">
+        <PaperScene />
+      </div>
 
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
-        className="relative z-10 w-full max-w-md"
+        className="relative z-10 w-full max-w-md lg:mx-auto"
       >
         {/* Logo */}
         <div className="flex items-center gap-3 mb-10 justify-center">
@@ -107,22 +115,20 @@ export default function LoginPage() {
               </p>
             )}
 
-            <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
+            <button
               type="submit"
               disabled={loading}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-white font-semibold text-sm shadow-lg shadow-amber-500/20 hover:shadow-amber-500/30 transition-all disabled:opacity-60"
+              className="w-full flex items-center justify-center gap-2 btn-3d py-3 rounded-xl font-bold text-sm disabled:opacity-60"
             >
               {loading ? (
-                <span className="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <span className="inline-block w-4 h-4 border-2 border-black/25 border-t-black rounded-full animate-spin" />
               ) : (
                 <>
                   ログイン
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}
-            </motion.button>
+            </button>
           </form>
         </div>
 
